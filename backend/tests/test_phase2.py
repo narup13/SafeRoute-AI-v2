@@ -10,11 +10,18 @@ import app.config as cfg
 from app.main import app
 
 
-def test_admin_endpoints_fail_closed_when_key_unset(monkeypatch):
-    monkeypatch.setattr(cfg, "settings", cfg.Settings())
+def test_admin_endpoints_fail_closed_when_key_unset(monkeypatch, tmp_path: Path):
+    s = cfg.Settings(
+        sqlite_path=tmp_path / "p2_closed.sqlite",
+        database_url="",
+        enable_live_weather=False,
+        moderator_api_key="",
+        supabase_url="",
+        supabase_jwt_secret="",
+    )
+    monkeypatch.setattr(cfg, "settings", s)
+    monkeypatch.setattr("app.main.settings", s)
     with TestClient(app) as client:
-        # Ensure unset key returns 503 MODERATOR_AUTH_NOT_CONFIGURED
-        monkeypatch.setattr("app.routers.admin.settings", type("S", (), {"moderator_api_key": ""})())
         resp = client.get("/api/v1/admin/reports")
         assert resp.status_code == 503
         assert resp.json()["error"]["code"] == "MODERATOR_AUTH_NOT_CONFIGURED"
@@ -22,17 +29,18 @@ def test_admin_endpoints_fail_closed_when_key_unset(monkeypatch):
 
 def test_moderation_lifecycle_and_snapshot_publish(monkeypatch, tmp_path: Path):
     test_token = "test-secret-moderator-token-xyz"
-    fake_settings = type(
-        "S",
-        (),
-        {
-            "moderator_api_key": test_token,
-            "snapshot_path": cfg.settings.snapshot_path,
-            "published_snapshots_dir": tmp_path / "snapshots",
-            "facilities_override_path": cfg.settings.facilities_override_path,
-        },
-    )()
-    monkeypatch.setattr("app.routers.admin.settings", fake_settings)
+    s = cfg.Settings(
+        sqlite_path=tmp_path / "p2_mod.sqlite",
+        database_url="",
+        enable_live_weather=False,
+        moderator_api_key=test_token,
+        supabase_url="",
+        supabase_jwt_secret="",
+        published_snapshots_dir=tmp_path / "snapshots",
+    )
+    monkeypatch.setattr(cfg, "settings", s)
+    monkeypatch.setattr("app.main.settings", s)
+    monkeypatch.setattr("app.routers.admin.settings", s)
 
     with TestClient(app) as client:
         # 1. Bad/missing auth rejected

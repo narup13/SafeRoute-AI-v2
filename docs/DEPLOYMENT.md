@@ -70,3 +70,23 @@ Then set `SNAPSHOT_PATH=../data/runtime/osm_csn_drive.json` in your `.env` or ho
    - `MODERATOR_API_KEY` = `<generated-secret>`
    - `PUBLISHED_SNAPSHOTS_DIR` = `../data/runtime/snapshots`
 5. Open **Moderator** in the app footer, paste your `MODERATOR_API_KEY` (kept in memory only), approve/reject pending reports, and click **Publish verified snapshot** to merge approved, unexpired reports into a new versioned snapshot JSON and hot-reload routes live.
+
+## Supabase Auth & Migration `002_users_and_roles.sql`
+1. In your free **Supabase** project dashboard → **Authentication → Providers**, keep **Email** enabled (enable **Confirm email** for verification).
+2. In **Authentication → URL Configuration**, add your local (`http://localhost:5173`) and deployed frontend URL to **Site URL / Redirect URLs** (required for email verification and password reset links).
+3. In **SQL Editor**, run migrations in order:
+   - First: [001_postgis_hazard_reports.sql](../backend/migrations/001_postgis_hazard_reports.sql)
+   - Second: [002_users_and_roles.sql](../backend/migrations/002_users_and_roles.sql)
+4. Set environment variables:
+   - **Backend (Render / local `.env`):** `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_JWT_SECRET` *(from Project Settings → API → JWT Secret)*, `SUPABASE_JWT_AUDIENCE=authenticated`.
+   - **Frontend (Cloudflare Pages / `frontend/.env`):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` *(PUBLIC anon key ONLY — NEVER put `service_role` key in frontend!)*.
+5. Bootstrap your first **admin** manually (after signing up once in the UI):
+   ```sql
+   UPDATE public.user_profiles SET role = 'admin' WHERE id = '<your-auth-user-uuid>';
+   ```
+   *(Assign `'moderator'` similarly for future moderators.)*
+
+### Rollback Procedure (Emergency Only)
+1. Take a full PostgreSQL backup/snapshot first (`pg_dump` or Supabase dashboard backup).
+2. Run [002_users_and_roles_rollback.sql](../backend/migrations/002_users_and_roles_rollback.sql) in the SQL Editor (removes RLS policies, triggers, `submitted_by`, `reviewer_id`, `saved_locations`, `emergency_contacts`, and `user_profiles`).
+3. Code rollback: `git checkout main` (or revert the branch merge) and redeploy.

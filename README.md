@@ -72,6 +72,16 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step instructions to de
 ---
 
 ## Attribution & Ethics
-- Map tiles: OpenStreetMap contributors & CARTO (always attributed in-app).
+- Map tiles: OpenStreetMap contributors (always attributed in-app).
 - No raw origin/destination coordinate logging by default.
 - Do not infer crime risk from demographics or label neighborhoods unsafe.
+
+## Documentation
+- [API.md](API.md) — Complete `/api/v1` endpoint reference (guest, `/me`, `/admin`).
+- [SECURITY.md](SECURITY.md) — Supabase JWT verification, RBAC, RLS & privacy controls.
+- [CHANGELOG.md](CHANGELOG.md) — Release history.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Free hosting, Supabase Auth setup, migrations & rollback.
+- [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md) — Plain-language privacy policy.
+- [docs/LAUNCH_GATE_CHECKLIST.md](docs/LAUNCH_GATE_CHECKLIST.md) — PRD §7 usability, accessibility & legal gate.
+- [PROJECT_AUDIT.md](PROJECT_AUDIT.md) — Read-only pre-remediation technical audit.
+- [LICENSE](LICENSE) — MIT License.
