@@ -52,10 +52,11 @@ export function fetchLandmarks() {
   return requestJson("/landmarks");
 }
 
-export function compareRoutes(payload) {
+export function compareRoutes(payload, signal) {
   return requestJson("/routes/compare", {
     method: "POST",
     body: JSON.stringify(payload),
+    signal,
   });
 }
 

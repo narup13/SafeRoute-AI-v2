@@ -95,7 +95,6 @@ class SpatialNodeIndex:
         best_dist = float("inf")
 
         for ring in range(max_ring + 1):
-            found_any_in_ring = False
             for d_lat in range(-ring, ring + 1):
                 for d_lon in range(-ring, ring + 1):
                     if ring > 0 and max(abs(d_lat), abs(d_lon)) != ring:
@@ -103,7 +102,6 @@ class SpatialNodeIndex:
                     bucket = self.buckets.get((c_lat + d_lat, c_lon + d_lon))
                     if not bucket:
                         continue
-                    found_any_in_ring = True
                     for nid in bucket:
                         nlat, nlon = self.coords[nid]
                         d = haversine_m(lat, lon, nlat, nlon)

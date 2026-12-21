@@ -108,5 +108,8 @@ def get_data_status(request: Request) -> DataStatusResponse:
         overall_avg_confidence=round(weighted_conf_sum * 100.0, 1),
         factors=factors,
         sources=[SourceMetadata(**src) for src in snapshot.sources],
-        limitations=snapshot.limitations,
+        limitations=[
+            *snapshot.limitations,
+            "Note: overall_avg_confidence reflects stored snapshot evidence only; live Open-Meteo weather is overlaid dynamically during route comparisons.",
+        ],
     )

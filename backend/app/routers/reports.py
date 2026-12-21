@@ -150,6 +150,10 @@ def post_hazard_report(payload: HazardReportRequest, request: Request) -> Hazard
 
 @router.get("/reports", response_model=list[HazardReportResponse])
 def get_pending_reports(request: Request) -> list[HazardReportResponse]:
+    """Public pending summary — redacts free-text notes to avoid accidental PII exposure.
+
+    Full notes are visible only to authenticated moderators/admins via /api/v1/admin/reports.
+    """
     db = request.app.state.db
     rows = db.list_pending_reports(limit=25)
     out: list[HazardReportResponse] = []
@@ -163,7 +167,7 @@ def get_pending_reports(request: Request) -> list[HazardReportResponse]:
                 type=row["type"],
                 edge_id=row.get("edge_id"),
                 location=loc,
-                note=row.get("note"),
+                note=None,  # P0 privacy fix: redact public free-text notes
                 created_at=row["created_at"],
                 expires_at=row["expires_at"],
                 status="pending_review",

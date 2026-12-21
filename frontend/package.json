@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "i18next": "^27.2.16",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.468.0",
