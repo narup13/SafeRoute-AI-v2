@@ -1,0 +1,8 @@
+# SafeRoute AI — Core backend dependencies (Python 3.11+)
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.9.0
+networkx>=3.3
+httpx>=0.27.0
+psycopg[binary]>=3.2.0
+pytest>=8.3.0

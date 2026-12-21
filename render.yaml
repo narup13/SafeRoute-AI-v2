@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: saferoute-ai-api
+    env: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATA_MODE
+        value: demo
+      - key: SNAPSHOT_PATH
+        value: ../data/fixtures/demo_graph_snapshot.json
+      - key: SQLITE_PATH
+        value: ../data/runtime/saferoute.sqlite
+      - key: CORS_ORIGINS
+        value: http://localhost:5173

@@ -1,0 +1,574 @@
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  Compass,
+  ExternalLink,
+  Flag,
+  HelpCircle,
+  Hospital,
+  Route as RouteIcon,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import {
+  buildGoogleMapsUrl,
+  buildOpenStreetMapUrl,
+  compareRoutes,
+  fetchDataStatus,
+  fetchFacilities,
+  fetchHealth,
+  fetchLandmarks,
+  fetchReports,
+  fetchWeatherCurrent,
+  submitHazardReport,
+} from "./api/client.js";
+import { LANGUAGE_OPTIONS } from "./i18n/index.js";
+import { loadCachedComparison, saveCachedComparison } from "./utils/offlineCache.js";
+import TripForm from "./components/TripForm.jsx";
+import RouteMap from "./components/RouteMap.jsx";
+import RouteCard from "./components/RouteCard.jsx";
+import EvidencePanel from "./components/EvidencePanel.jsx";
+import ReportForm from "./components/ReportForm.jsx";
+import FacilityPanel from "./components/FacilityPanel.jsx";
+import SourceModal from "./components/SourceModal.jsx";
+import ModeratorModal from "./components/ModeratorModal.jsx";
+import PrivacyModal from "./components/PrivacyModal.jsx";
+import StatusBanner from "./components/StatusBanner.jsx";
+
+const DEFAULT_ORIGIN = {
+  lat: 19.9016,
+  lon: 75.3118,
+  label: "Campus Gate (Dr. BAMU)",
+};
+
+const DEFAULT_DEST = {
+  lat: 19.8775,
+  lon: 75.3575,
+  label: "CIDCO Bus Stand / Cannaught",
+};
+
+const FALLBACK_LANDMARKS = [
+  { id: "lm_bamu", name: "Campus Gate (Dr. BAMU)", short_label: "Campus gate", location: { lat: 19.9016, lon: 75.3118 } },
+  { id: "lm_library", name: "City Library / Town Hall", short_label: "City library", location: { lat: 19.8878, lon: 75.3245 } },
+  { id: "lm_kranti", name: "Kranti Chowk", short_label: "Kranti Chowk", location: { lat: 19.8762, lon: 75.3282 } },
+  { id: "lm_station", name: "Aurangabad Railway Station", short_label: "Railway station", location: { lat: 19.8615, lon: 75.3110 } },
+  { id: "lm_cidco", name: "CIDCO Bus Stand / Cannaught", short_label: "CIDCO Bus Stand", location: { lat: 19.8775, lon: 75.3575 } },
+  { id: "lm_prozone", name: "Prozone Mall / API Corner", short_label: "Prozone Mall", location: { lat: 19.8732, lon: 75.3672 } },
+  { id: "lm_sutgirni", name: "Sutgirni Chowk / Garkheda", short_label: "Sutgirni Chowk", location: { lat: 19.8612, lon: 75.3488 } },
+];
+
+export default function App() {
+  const { t: tr, i18n } = useTranslation();
+  const [activeTab, setActiveTab] = useState("plan"); // plan | compare | why | report | support
+  const [health, setHealth] = useState(null);
+  const [weather, setWeather] = useState(null);
+  const [landmarks, setLandmarks] = useState(FALLBACK_LANDMARKS);
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [cachedTimestamp, setCachedTimestamp] = useState(null);
+
+  const lang = i18n.resolvedLanguage || i18n.language || "en";
+  // Plain object facade keeps child components clean and reactive to react-i18next changes.
+  const t = new Proxy({}, { get: (_target, key) => tr(String(key)) });
+
+  const handleLangChange = (code) => {
+    i18n.changeLanguage(code);
+    try {
+      localStorage.setItem("sr_lang", code);
+    } catch {
+      // ignore storage restrictions
+    }
+  };
+
+  // Screen 01 inputs (preserved across tabs & loading)
+  const [origin, setOrigin] = useState(DEFAULT_ORIGIN);
+  const [destination, setDestination] = useState(DEFAULT_DEST);
+  const [travelMode, setTravelMode] = useState("drive");
+  const [detourCap, setDetourCap] = useState(0.25);
+  const [departureTime, setDepartureTime] = useState("");
+  const [limitedDemo, setLimitedDemo] = useState(false);
+  const [pickMode, setPickMode] = useState(null); // origin | destination | report | null
+
+  // Route comparison state (Screens 02, 03, 04)
+  const [compareLoading, setCompareLoading] = useState(false);
+  const [compareError, setCompareError] = useState(null);
+  const [compareResult, setCompareResult] = useState(null);
+  const [selectedRouteId, setSelectedRouteId] = useState(null);
+
+  // Source, Moderator & Privacy modals
+  const [showSources, setShowSources] = useState(false);
+  const [showModerator, setShowModerator] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [dataStatus, setDataStatus] = useState(null);
+  const [sourcesLoading, setSourcesLoading] = useState(false);
+  const [sourcesError, setSourcesError] = useState(null);
+
+  // P1 Report Hazard (Screen 05)
+  const [reportLocation, setReportLocation] = useState(null);
+  const [pendingReports, setPendingReports] = useState([]);
+
+  // P1 Nearby Facilities (Screen 06)
+  const [facilitiesData, setFacilitiesData] = useState(null);
+  const [facilitiesLoading, setFacilitiesLoading] = useState(false);
+  const [facilitiesError, setFacilitiesError] = useState(null);
+  const [selectedFacilityId, setSelectedFacilityId] = useState(null);
+
+  useEffect(() => {
+    const goOnline = () => setIsOffline(false);
+    const goOffline = () => setIsOffline(true);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    fetchHealth()
+      .then((h) => setHealth(h))
+      .catch(() => setHealth(null));
+    fetchWeatherCurrent()
+      .then((w) => setWeather(w))
+      .catch(() => setWeather(null));
+    fetchLandmarks()
+      .then((list) => {
+        if (Array.isArray(list) && list.length > 0) setLandmarks(list);
+      })
+      .catch(() => {});
+  }, []);
+
+  const loadFacilities = useCallback(async () => {
+    setFacilitiesLoading(true);
+    setFacilitiesError(null);
+    try {
+      const data = await fetchFacilities();
+      setFacilitiesData(data);
+    } catch (err) {
+      setFacilitiesError(err);
+    } finally {
+      setFacilitiesLoading(false);
+    }
+  }, []);
+
+  const loadReports = useCallback(async () => {
+    try {
+      const list = await fetchReports();
+      setPendingReports(Array.isArray(list) ? list : []);
+    } catch {
+      // Non-blocking for demo UX
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === "support" && !facilitiesData && !facilitiesLoading) {
+      loadFacilities();
+    }
+    if (activeTab === "report") {
+      loadReports();
+    }
+  }, [activeTab, facilitiesData, facilitiesLoading, loadFacilities, loadReports]);
+
+  const handleCompare = useCallback(async () => {
+    setCompareLoading(true);
+    setCompareError(null);
+    setPickMode(null);
+    setSelectedFacilityId(null);
+
+    try {
+      const payload = {
+        origin: { lat: Number(origin.lat), lon: Number(origin.lon) },
+        destination: { lat: Number(destination.lat), lon: Number(destination.lon) },
+        mode: travelMode,
+        detour_cap: Number(detourCap),
+        scenario: limitedDemo ? "limited_evidence" : "default",
+      };
+      if (departureTime) {
+        payload.departure_time = new Date(departureTime).toISOString();
+      }
+      const res = await compareRoutes(payload);
+      setCompareResult(res);
+      setCachedTimestamp(null);
+      saveCachedComparison(res, {
+        originLabel: origin.label,
+        destLabel: destination.label,
+        mode: travelMode,
+      });
+      const preferred =
+        res.routes.find((r) => r.kind === "lower_estimated_risk") || res.routes[0];
+      setSelectedRouteId(preferred?.route_id || null);
+      setActiveTab("compare");
+    } catch (err) {
+      if (err.code === "NETWORK_ERROR" || !navigator.onLine) {
+        const cached = await loadCachedComparison();
+        if (cached?.result) {
+          setCompareResult(cached.result);
+          setCachedTimestamp(cached.cachedAt);
+          const preferred =
+            cached.result.routes.find((r) => r.kind === "lower_estimated_risk") ||
+            cached.result.routes[0];
+          setSelectedRouteId(preferred?.route_id || null);
+          setCompareError(null);
+          setActiveTab("compare");
+          return;
+        }
+      }
+      setCompareError(err);
+      setActiveTab("plan");
+    } finally {
+      setCompareLoading(false);
+    }
+  }, [origin, destination, travelMode, detourCap, departureTime, limitedDemo]);
+
+  const handleOpenSources = useCallback(async () => {
+    setShowSources(true);
+    setSourcesLoading(true);
+    setSourcesError(null);
+    try {
+      const st = await fetchDataStatus();
+      setDataStatus(st);
+    } catch (err) {
+      setSourcesError(err);
+    } finally {
+      setSourcesLoading(false);
+    }
+  }, []);
+
+  const handleMapPick = useCallback((mode, lat, lon) => {
+    if (mode === "origin") {
+      setOrigin({ lat, lon, label: `Map pin (${lat}, ${lon})` });
+    } else if (mode === "destination") {
+      setDestination({ lat, lon, label: `Map pin (${lat}, ${lon})` });
+    } else if (mode === "report") {
+      setReportLocation({ lat, lon });
+    }
+    setPickMode(null);
+  }, []);
+
+  const selectedRoute =
+    compareResult?.routes?.find((r) => r.route_id === selectedRouteId) ||
+    compareResult?.routes?.[0] ||
+    null;
+
+  const isDemo = health ? health.data_mode === "demo" : true;
+  const isLimitedState = Boolean(
+    compareResult &&
+      compareResult.comparison.badge_suppressed &&
+      !compareResult.comparison.lower_risk_recommended
+  );
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <div className="brand-group">
+          <div className="brand-mark" aria-hidden="true">
+            <Compass size={20} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="brand-title">SafeRoute AI</div>
+            <div className="brand-sub">{t.brandSub}</div>
+          </div>
+        </div>
+        <div className="header-right">
+          <div className="lang-switcher" role="group" aria-label="Language selector">
+            {LANGUAGE_OPTIONS.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                className={`lang-btn ${lang === opt.code ? "active" : ""}`}
+                onClick={() => handleLangChange(opt.code)}
+                aria-pressed={lang === opt.code}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <span className={`demo-badge ${isDemo ? "" : "live"}`}>
+            {isDemo ? "DEMO" : "OBSERVED"}
+          </span>
+        </div>
+      </header>
+
+      <main className="workspace">
+        <section className="side-panel" aria-label="SafeRoute controls and route details">
+          <nav className="nav-tabs" aria-label="Application screens">
+            <button
+              type="button"
+              className={`nav-tab ${activeTab === "plan" ? "active" : ""}`}
+              onClick={() => setActiveTab("plan")}
+            >
+              <RouteIcon size={16} aria-hidden="true" />
+              {t.tabPlan}
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${activeTab === "compare" ? "active" : ""}`}
+              onClick={() => setActiveTab("compare")}
+              disabled={!compareResult}
+            >
+              <HelpCircle size={16} aria-hidden="true" />
+              {t.tabCompare}
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${activeTab === "report" ? "active" : ""}`}
+              onClick={() => setActiveTab("report")}
+            >
+              <Flag size={16} aria-hidden="true" />
+              {t.tabReport}
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${activeTab === "support" ? "active" : ""}`}
+              onClick={() => setActiveTab("support")}
+            >
+              <Hospital size={16} aria-hidden="true" />
+              {t.tabSupport}
+            </button>
+          </nav>
+
+          {isOffline && (
+            <StatusBanner
+              tone="danger"
+              title="You appear to be offline"
+              message={
+                cachedTimestamp
+                  ? `${t.offlineCachedPrefix} ${new Date(cachedTimestamp).toLocaleString()}.`
+                  : "Live route comparison is unavailable without a connection. Cached results (if any) may be stale."
+              }
+            />
+          )}
+
+          {!isOffline && cachedTimestamp && activeTab === "compare" && (
+            <StatusBanner
+              tone="amber"
+              title="Cached offline result"
+              message={`${t.offlineCachedPrefix} ${new Date(cachedTimestamp).toLocaleString()}.`}
+            />
+          )}
+
+          {activeTab === "plan" && (
+            <TripForm
+              t={t}
+              landmarks={landmarks}
+              origin={origin}
+              destination={destination}
+              travelMode={travelMode}
+              detourCap={detourCap}
+              departureTime={departureTime}
+              limitedDemo={limitedDemo}
+              weather={weather}
+              pickMode={pickMode}
+              loading={compareLoading}
+              error={compareError}
+              onOriginChange={setOrigin}
+              onDestinationChange={setDestination}
+              onTravelModeChange={setTravelMode}
+              onDetourCapChange={setDetourCap}
+              onDepartureTimeChange={setDepartureTime}
+              onLimitedDemoChange={setLimitedDemo}
+              onPickModeChange={setPickMode}
+              onSubmit={handleCompare}
+              onRetry={handleCompare}
+            />
+          )}
+
+          {activeTab === "compare" && compareResult && (
+            <div className="form-stack">
+              <div>
+                <h1 className="screen-heading">
+                  {isLimitedState ? t.limitedHeading : t.compareHeading}
+                </h1>
+                <p className="screen-lead">
+                  {origin.label} → {destination.label} · {travelMode.replace("_", " ")}
+                </p>
+              </div>
+
+              {isLimitedState && (
+                <StatusBanner
+                  tone="amber"
+                  title={`Confidence ${compareResult.routes[0].confidence.toFixed(0)} / 100 — No lower-risk recommendation`}
+                  message={
+                    compareResult.comparison.suppression_reason ||
+                    "Evidence quality is insufficient to recommend an alternative route."
+                  }
+                />
+              )}
+
+              <div className="form-stack" style={{ gap: 10 }}>
+                {compareResult.routes.map((route) => (
+                  <RouteCard
+                    key={route.route_id}
+                    route={route}
+                    selected={route.route_id === selectedRouteId}
+                    onSelect={setSelectedRouteId}
+                  />
+                ))}
+              </div>
+
+              {compareResult.comparison.lower_risk_recommended && (
+                <div className="tradeoff-callout">
+                  <div className="tradeoff-main">
+                    +{compareResult.comparison.time_delta_min.toFixed(1)} min |{" "}
+                    {compareResult.comparison.exposure_delta_pct.toFixed(0)}% modeled exposure
+                  </div>
+                  <div className="meta-text">
+                    {compareResult.is_synthetic ? "Illustrative demo values" : "Observed values"} ·{" "}
+                    {Math.round(compareResult.comparison.detour_cap * 100)}% cap (max{" "}
+                    {compareResult.comparison.max_allowed_min.toFixed(1)} min)
+                  </div>
+                </div>
+              )}
+
+              {compareResult.warnings.length > 0 && (
+                <div className="meta-text" style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
+                  <AlertTriangle size={15} style={{ color: "#9A5B13", flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                  <span>{compareResult.warnings[0]}</span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setActiveTab("why")}
+              >
+                {isLimitedState ? t.reviewFastest : t.viewReasons}
+              </button>
+
+              {selectedRoute && buildGoogleMapsUrl(selectedRoute, travelMode) && (
+                <a
+                  className="btn btn-secondary"
+                  style={{ textDecoration: "none" }}
+                  href={buildGoogleMapsUrl(selectedRoute, travelMode)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ExternalLink size={16} aria-hidden="true" />
+                  {t.openGoogleMaps}
+                </a>
+              )}
+
+              {selectedRoute && buildOpenStreetMapUrl(selectedRoute, travelMode) && (
+                <a
+                  className="btn btn-secondary"
+                  style={{ textDecoration: "none" }}
+                  href={buildOpenStreetMapUrl(selectedRoute, travelMode)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ExternalLink size={16} aria-hidden="true" />
+                  {t.openOsmDirections}
+                </a>
+              )}
+
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setActiveTab("plan")}
+              >
+                {t.adjustPins}
+              </button>
+
+              <div className="meta-text" style={{ textAlign: "center" }}>
+                {compareResult.disclaimer}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "why" && (
+            <EvidencePanel
+              t={t}
+              result={compareResult}
+              selectedRoute={selectedRoute}
+              travelMode={travelMode}
+              onOpenSources={handleOpenSources}
+              onBackToCompare={() => setActiveTab("compare")}
+            />
+          )}
+
+          {activeTab === "report" && (
+            <ReportForm
+              t={t}
+              selectedEdgeIds={selectedRoute?.edge_ids || []}
+              reportLocation={reportLocation}
+              pickMode={pickMode}
+              pendingReports={pendingReports}
+              onPickModeChange={setPickMode}
+              onReportLocationChange={setReportLocation}
+              onSubmitReport={submitHazardReport}
+              onRefreshReports={loadReports}
+            />
+          )}
+
+          {activeTab === "support" && (
+            <FacilityPanel
+              t={t}
+              facilitiesData={facilitiesData}
+              loading={facilitiesLoading}
+              error={facilitiesError}
+              selectedFacilityId={selectedFacilityId}
+              onSelectFacility={setSelectedFacilityId}
+              onRetry={loadFacilities}
+            />
+          )}
+
+          <div className="footer-note" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span>
+              Snapshot: <strong>{health?.snapshot?.id || "demo-csn-2026-12-21-v1"}</strong> ·{" "}
+              {t.guestFooter}
+            </span>
+            <div style={{ display: "flex", gap: 6 }}>
+              <button
+                type="button"
+                className="pin-chip"
+                style={{ minHeight: 28, padding: "2px 8px", fontSize: 12 }}
+                onClick={() => setShowPrivacy(true)}
+              >
+                Privacy
+              </button>
+              <button
+                type="button"
+                className="pin-chip"
+                style={{ minHeight: 28, padding: "2px 8px", fontSize: 12 }}
+                onClick={() => setShowModerator(true)}
+              >
+                Moderator
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <RouteMap
+          origin={origin}
+          destination={destination}
+          routes={compareResult?.routes || []}
+          selectedRouteId={selectedRouteId}
+          facilities={facilitiesData?.facilities || []}
+          showFacilities={activeTab === "support"}
+          selectedFacilityId={activeTab === "support" ? selectedFacilityId : null}
+          reportLocation={activeTab === "report" ? reportLocation : null}
+          pickMode={pickMode}
+          onMapPick={handleMapPick}
+        />
+      </main>
+
+      {showSources && (
+        <SourceModal
+          dataStatus={dataStatus}
+          loading={sourcesLoading}
+          error={sourcesError}
+          onClose={() => setShowSources(false)}
+        />
+      )}
+
+      {showModerator && (
+        <ModeratorModal
+          onClose={() => setShowModerator(false)}
+          onSnapshotPublished={() => {
+            fetchHealth().then((h) => setHealth(h)).catch(() => {});
+          }}
+        />
+      )}
+
+      {showPrivacy && <PrivacyModal onClose={() => setShowPrivacy(false)} />}
+    </div>
+  );
+}

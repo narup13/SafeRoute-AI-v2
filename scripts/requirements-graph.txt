@@ -1,0 +1,6 @@
+# Optional offline graph extraction dependencies (used only by scripts/prepare_graph.py)
+# Keep separate from runtime requirements so free-tier backend stays lightweight (<512 MB RAM).
+osmnx>=1.9.4
+geopandas>=1.0.0
+shapely>=2.0.5
+networkx>=3.3

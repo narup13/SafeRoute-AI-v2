@@ -1,0 +1,6179 @@
+{
+  "snapshot": {
+    "id": "demo-csn-2026-12-21-v1",
+    "graph_version": "csn-demo-graph-v1.0",
+    "evidence_version": "synthetic-fixtures-v1.0",
+    "created_at": "2026-12-21T00:00:00Z",
+    "model_version": "carre-v1.0.0-baseline",
+    "is_synthetic": true
+  },
+  "pilot_area": "Chhatrapati Sambhajinagar (Bounded Demo Pilot)",
+  "bounds": {
+    "min_lat": 19.84,
+    "max_lat": 19.915,
+    "min_lon": 75.295,
+    "max_lon": 75.39
+  },
+  "nodes": [
+    {
+      "id": "n_bamu",
+      "label": "Campus Gate (Dr. BAMU)",
+      "lat": 19.9016,
+      "lon": 75.3118
+    },
+    {
+      "id": "n_bibi",
+      "label": "Bibi Ka Maqbara Rd",
+      "lat": 19.9012,
+      "lon": 75.3208
+    },
+    {
+      "id": "n_begumpura",
+      "label": "Begumpura Crossing",
+      "lat": 19.8955,
+      "lon": 75.3142
+    },
+    {
+      "id": "n_delhi_gate",
+      "label": "Delhi Gate",
+      "lat": 19.8958,
+      "lon": 75.3282
+    },
+    {
+      "id": "n_tv_center",
+      "label": "TV Center / Hudco",
+      "lat": 19.8962,
+      "lon": 75.3478
+    },
+    {
+      "id": "n_ghati",
+      "label": "Ghati Hospital Junction",
+      "lat": 19.8879,
+      "lon": 75.3156
+    },
+    {
+      "id": "n_library",
+      "label": "City Library / Town Hall",
+      "lat": 19.8878,
+      "lon": 75.3245
+    },
+    {
+      "id": "n_gulmandi",
+      "label": "Paithan Gate / Gulmandi",
+      "lat": 19.8832,
+      "lon": 75.3292
+    },
+    {
+      "id": "n_nirala",
+      "label": "Nirala Bazar",
+      "lat": 19.8805,
+      "lon": 75.3204
+    },
+    {
+      "id": "n_kranti",
+      "label": "Kranti Chowk",
+      "lat": 19.8762,
+      "lon": 75.3282
+    },
+    {
+      "id": "n_seven_hills",
+      "label": "Seven Hills (Jalna Rd)",
+      "lat": 19.8746,
+      "lon": 75.3442
+    },
+    {
+      "id": "n_cidco",
+      "label": "CIDCO Bus Stand / Cannaught",
+      "lat": 19.8775,
+      "lon": 75.3575
+    },
+    {
+      "id": "n_prozone",
+      "label": "Prozone Mall / API Corner",
+      "lat": 19.8732,
+      "lon": 75.3672
+    },
+    {
+      "id": "n_airport",
+      "label": "Chikalthana Airport Corridor",
+      "lat": 19.866,
+      "lon": 75.3802
+    },
+    {
+      "id": "n_station",
+      "label": "Railway Station",
+      "lat": 19.8615,
+      "lon": 75.311
+    },
+    {
+      "id": "n_osmanpura",
+      "label": "Osmanpura Circle",
+      "lat": 19.8672,
+      "lon": 75.3258
+    },
+    {
+      "id": "n_padegaon",
+      "label": "Padegaon West",
+      "lat": 19.87,
+      "lon": 75.3028
+    },
+    {
+      "id": "n_sutgirni",
+      "label": "Sutgirni Chowk / Garkheda",
+      "lat": 19.8612,
+      "lon": 75.3488
+    },
+    {
+      "id": "n_beed_bypass",
+      "label": "Beed Bypass East",
+      "lat": 19.852,
+      "lon": 75.3482
+    },
+    {
+      "id": "n_mukundwadi",
+      "label": "Mukundwadi Junction",
+      "lat": 19.8602,
+      "lon": 75.3698
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "S-01",
+      "u": "n_bamu",
+      "v": "n_begumpura",
+      "key": 0,
+      "name": "University Main Rd",
+      "length_m": 810.0,
+      "travel_min": 1.52,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3118,
+          19.9016
+        ],
+        [
+          75.313366,
+          19.898694
+        ],
+        [
+          75.3142,
+          19.8955
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-02",
+      "u": "n_begumpura",
+      "v": "n_bamu",
+      "key": 0,
+      "name": "University Main Rd",
+      "length_m": 810.0,
+      "travel_min": 1.52,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3142,
+          19.8955
+        ],
+        [
+          75.31278,
+          19.898464
+        ],
+        [
+          75.3118,
+          19.9016
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-03",
+      "u": "n_bamu",
+      "v": "n_bibi",
+      "key": 0,
+      "name": "Maqbara Avenue",
+      "length_m": 1055.1,
+      "travel_min": 2.66,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3118,
+          19.9016
+        ],
+        [
+          75.316332,
+          19.90212
+        ],
+        [
+          75.3208,
+          19.9012
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-04",
+      "u": "n_bibi",
+      "v": "n_bamu",
+      "key": 0,
+      "name": "Maqbara Avenue",
+      "length_m": 1055.1,
+      "travel_min": 2.66,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3208,
+          19.9012
+        ],
+        [
+          75.316281,
+          19.900968
+        ],
+        [
+          75.3118,
+          19.9016
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-05",
+      "u": "n_bibi",
+      "v": "n_delhi_gate",
+      "key": 0,
+      "name": "Delhi Gate Heritage Rd",
+      "length_m": 1096.9,
+      "travel_min": 2.49,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3208,
+          19.9012
+        ],
+        [
+          75.32477,
+          19.89887
+        ],
+        [
+          75.3282,
+          19.8958
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-06",
+      "u": "n_delhi_gate",
+      "v": "n_bibi",
+      "key": 0,
+      "name": "Delhi Gate Heritage Rd",
+      "length_m": 1096.9,
+      "travel_min": 2.49,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3282,
+          19.8958
+        ],
+        [
+          75.324338,
+          19.898278
+        ],
+        [
+          75.3208,
+          19.9012
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-07",
+      "u": "n_begumpura",
+      "v": "n_ghati",
+      "key": 0,
+      "name": "Ghati Link Rd",
+      "length_m": 960.6,
+      "travel_min": 1.92,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3142,
+          19.8955
+        ],
+        [
+          75.314596,
+          19.891644
+        ],
+        [
+          75.3156,
+          19.8879
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-08",
+      "u": "n_ghati",
+      "v": "n_begumpura",
+      "key": 0,
+      "name": "Ghati Link Rd",
+      "length_m": 960.6,
+      "travel_min": 1.92,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3156,
+          19.8879
+        ],
+        [
+          75.315082,
+          19.891734
+        ],
+        [
+          75.3142,
+          19.8955
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-09",
+      "u": "n_begumpura",
+      "v": "n_library",
+      "key": 0,
+      "name": "Bhadkal Gate Rd",
+      "length_m": 1540.9,
+      "travel_min": 3.56,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3142,
+          19.8955
+        ],
+        [
+          75.319658,
+          19.892062
+        ],
+        [
+          75.3245,
+          19.8878
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-10",
+      "u": "n_library",
+      "v": "n_begumpura",
+      "key": 0,
+      "name": "Bhadkal Gate Rd",
+      "length_m": 1540.9,
+      "travel_min": 3.56,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3245,
+          19.8878
+        ],
+        [
+          75.319165,
+          19.891403
+        ],
+        [
+          75.3142,
+          19.8955
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-11",
+      "u": "n_delhi_gate",
+      "v": "n_library",
+      "key": 0,
+      "name": "Town Hall East Rd",
+      "length_m": 1086.5,
+      "travel_min": 2.53,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3282,
+          19.8958
+        ],
+        [
+          75.32595,
+          19.891985
+        ],
+        [
+          75.3245,
+          19.8878
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-12",
+      "u": "n_library",
+      "v": "n_delhi_gate",
+      "key": 0,
+      "name": "Town Hall East Rd",
+      "length_m": 1086.5,
+      "travel_min": 2.53,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3245,
+          19.8878
+        ],
+        [
+          75.32659,
+          19.891689
+        ],
+        [
+          75.3282,
+          19.8958
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-13",
+      "u": "n_delhi_gate",
+      "v": "n_tv_center",
+      "key": 0,
+      "name": "Hudco Ring Connector",
+      "length_m": 2295.8,
+      "travel_min": 4.12,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3282,
+          19.8958
+        ],
+        [
+          75.337968,
+          19.897568
+        ],
+        [
+          75.3478,
+          19.8962
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-14",
+      "u": "n_tv_center",
+      "v": "n_delhi_gate",
+      "key": 0,
+      "name": "Hudco Ring Connector",
+      "length_m": 2295.8,
+      "travel_min": 4.12,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3478,
+          19.8962
+        ],
+        [
+          75.338019,
+          19.895059
+        ],
+        [
+          75.3282,
+          19.8958
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-15",
+      "u": "n_ghati",
+      "v": "n_library",
+      "key": 0,
+      "name": "Panchakki - Town Hall Rd",
+      "length_m": 1042.4,
+      "travel_min": 2.53,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3156,
+          19.8879
+        ],
+        [
+          75.320044,
+          19.887316
+        ],
+        [
+          75.3245,
+          19.8878
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-16",
+      "u": "n_library",
+      "v": "n_ghati",
+      "key": 0,
+      "name": "Panchakki - Town Hall Rd",
+      "length_m": 1042.4,
+      "travel_min": 2.53,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3245,
+          19.8878
+        ],
+        [
+          75.320054,
+          19.88817
+        ],
+        [
+          75.3156,
+          19.8879
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-17",
+      "u": "n_ghati",
+      "v": "n_nirala",
+      "key": 0,
+      "name": "Nirala Bazar West Rd",
+      "length_m": 1079.5,
+      "travel_min": 2.51,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3156,
+          19.8879
+        ],
+        [
+          75.31763,
+          19.88396
+        ],
+        [
+          75.3204,
+          19.8805
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-18",
+      "u": "n_nirala",
+      "v": "n_ghati",
+      "key": 0,
+      "name": "Nirala Bazar West Rd",
+      "length_m": 1079.5,
+      "travel_min": 2.51,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3204,
+          19.8805
+        ],
+        [
+          75.318222,
+          19.884344
+        ],
+        [
+          75.3156,
+          19.8879
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-19",
+      "u": "n_library",
+      "v": "n_gulmandi",
+      "key": 0,
+      "name": "Gulmandi Bazaar Rd",
+      "length_m": 794.5,
+      "travel_min": 1.99,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3245,
+          19.8878
+        ],
+        [
+          75.32708,
+          19.885735
+        ],
+        [
+          75.3292,
+          19.8832
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-20",
+      "u": "n_gulmandi",
+      "v": "n_library",
+      "key": 0,
+      "name": "Gulmandi Bazaar Rd",
+      "length_m": 794.5,
+      "travel_min": 1.99,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3292,
+          19.8832
+        ],
+        [
+          75.326712,
+          19.885359
+        ],
+        [
+          75.3245,
+          19.8878
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-21",
+      "u": "n_library",
+      "v": "n_nirala",
+      "key": 0,
+      "name": "Samarth Nagar Rd",
+      "length_m": 1028.1,
+      "travel_min": 2.5,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3245,
+          19.8878
+        ],
+        [
+          75.322815,
+          19.883945
+        ],
+        [
+          75.3204,
+          19.8805
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-22",
+      "u": "n_nirala",
+      "v": "n_library",
+      "key": 0,
+      "name": "Samarth Nagar Rd",
+      "length_m": 1028.1,
+      "travel_min": 2.5,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3204,
+          19.8805
+        ],
+        [
+          75.322231,
+          19.884273
+        ],
+        [
+          75.3245,
+          19.8878
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-23",
+      "u": "n_gulmandi",
+      "v": "n_kranti",
+      "key": 0,
+      "name": "Paithan Gate - Kranti Rd",
+      "length_m": 879.6,
+      "travel_min": 2.03,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3292,
+          19.8832
+        ],
+        [
+          75.32891,
+          19.87967
+        ],
+        [
+          75.3282,
+          19.8762
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-24",
+      "u": "n_kranti",
+      "v": "n_gulmandi",
+      "key": 0,
+      "name": "Paithan Gate - Kranti Rd",
+      "length_m": 879.6,
+      "travel_min": 2.03,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3282,
+          19.8762
+        ],
+        [
+          75.328574,
+          19.879718
+        ],
+        [
+          75.3292,
+          19.8832
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-25",
+      "u": "n_nirala",
+      "v": "n_kranti",
+      "key": 0,
+      "name": "Nirala - Kranti Connector",
+      "length_m": 1058.9,
+      "travel_min": 2.54,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3204,
+          19.8805
+        ],
+        [
+          75.324128,
+          19.878038
+        ],
+        [
+          75.3282,
+          19.8762
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-26",
+      "u": "n_kranti",
+      "v": "n_nirala",
+      "key": 0,
+      "name": "Nirala - Kranti Connector",
+      "length_m": 1058.9,
+      "travel_min": 2.54,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3282,
+          19.8762
+        ],
+        [
+          75.324403,
+          19.878537
+        ],
+        [
+          75.3204,
+          19.8805
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-27",
+      "u": "n_kranti",
+      "v": "n_seven_hills",
+      "key": 0,
+      "name": "Jalna Rd (Main Arterial)",
+      "length_m": 1884.5,
+      "travel_min": 2.98,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3282,
+          19.8762
+        ],
+        [
+          75.3362,
+          19.8754
+        ],
+        [
+          75.3442,
+          19.8746
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-28",
+      "u": "n_seven_hills",
+      "v": "n_kranti",
+      "key": 0,
+      "name": "Jalna Rd (Main Arterial)",
+      "length_m": 1884.5,
+      "travel_min": 2.98,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3442,
+          19.8746
+        ],
+        [
+          75.3362,
+          19.8754
+        ],
+        [
+          75.3282,
+          19.8762
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-29",
+      "u": "n_kranti",
+      "v": "n_seven_hills",
+      "key": 1,
+      "name": "Jalna Rd (Lit Service Lane)",
+      "length_m": 1884.5,
+      "travel_min": 5.15,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3282,
+          19.8762
+        ],
+        [
+          75.336072,
+          19.87412
+        ],
+        [
+          75.3442,
+          19.8746
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-30",
+      "u": "n_seven_hills",
+      "v": "n_kranti",
+      "key": 1,
+      "name": "Jalna Rd (Lit Service Lane)",
+      "length_m": 1884.5,
+      "travel_min": 5.15,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3442,
+          19.8746
+        ],
+        [
+          75.336277,
+          19.876168
+        ],
+        [
+          75.3282,
+          19.8762
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-31",
+      "u": "n_seven_hills",
+      "v": "n_cidco",
+      "key": 0,
+      "name": "Jalna Rd - CIDCO",
+      "length_m": 1599.0,
+      "travel_min": 2.52,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3442,
+          19.8746
+        ],
+        [
+          75.350792,
+          19.876316
+        ],
+        [
+          75.3575,
+          19.8775
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-32",
+      "u": "n_cidco",
+      "v": "n_seven_hills",
+      "key": 0,
+      "name": "Jalna Rd - CIDCO",
+      "length_m": 1599.0,
+      "travel_min": 2.52,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3575,
+          19.8775
+        ],
+        [
+          75.350885,
+          19.87589
+        ],
+        [
+          75.3442,
+          19.8746
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-33",
+      "u": "n_cidco",
+      "v": "n_prozone",
+      "key": 0,
+      "name": "API Corner Corridor",
+      "length_m": 1256.0,
+      "travel_min": 2.22,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3575,
+          19.8775
+        ],
+        [
+          75.362522,
+          19.875738
+        ],
+        [
+          75.3672,
+          19.8732
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-34",
+      "u": "n_prozone",
+      "v": "n_cidco",
+      "key": 0,
+      "name": "API Corner Corridor",
+      "length_m": 1256.0,
+      "travel_min": 2.22,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3672,
+          19.8732
+        ],
+        [
+          75.362247,
+          19.875117
+        ],
+        [
+          75.3575,
+          19.8775
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-35",
+      "u": "n_prozone",
+      "v": "n_airport",
+      "key": 0,
+      "name": "Chikalthana Airport Rd",
+      "length_m": 1767.0,
+      "travel_min": 2.52,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3672,
+          19.8732
+        ],
+        [
+          75.373484,
+          19.86921
+        ],
+        [
+          75.3802,
+          19.866
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-36",
+      "u": "n_airport",
+      "v": "n_prozone",
+      "key": 0,
+      "name": "Chikalthana Airport Rd",
+      "length_m": 1767.0,
+      "travel_min": 2.52,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3802,
+          19.866
+        ],
+        [
+          75.37383,
+          19.869834
+        ],
+        [
+          75.3672,
+          19.8732
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-37",
+      "u": "n_tv_center",
+      "v": "n_cidco",
+      "key": 0,
+      "name": "TV Center - CIDCO Rd",
+      "length_m": 2591.2,
+      "travel_min": 4.62,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3478,
+          19.8962
+        ],
+        [
+          75.353959,
+          19.887529
+        ],
+        [
+          75.3575,
+          19.8775
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-38",
+      "u": "n_cidco",
+      "v": "n_tv_center",
+      "key": 0,
+      "name": "TV Center - CIDCO Rd",
+      "length_m": 2591.2,
+      "travel_min": 4.62,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3575,
+          19.8775
+        ],
+        [
+          75.351865,
+          19.886443
+        ],
+        [
+          75.3478,
+          19.8962
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-39",
+      "u": "n_tv_center",
+      "v": "n_seven_hills",
+      "key": 0,
+      "name": "Hudco Cross Rd",
+      "length_m": 2722.9,
+      "travel_min": 5.21,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3478,
+          19.8962
+        ],
+        [
+          75.344704,
+          19.885616
+        ],
+        [
+          75.3442,
+          19.8746
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-40",
+      "u": "n_seven_hills",
+      "v": "n_tv_center",
+      "key": 0,
+      "name": "Hudco Cross Rd",
+      "length_m": 2722.9,
+      "travel_min": 5.21,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3442,
+          19.8746
+        ],
+        [
+          75.346778,
+          19.88527
+        ],
+        [
+          75.3478,
+          19.8962
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-41",
+      "u": "n_tv_center",
+      "v": "n_prozone",
+      "key": 0,
+      "name": "N-11 Outer Loop",
+      "length_m": 3656.0,
+      "travel_min": 6.37,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3478,
+          19.8962
+        ],
+        [
+          75.35957,
+          19.886446
+        ],
+        [
+          75.3672,
+          19.8732
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-42",
+      "u": "n_prozone",
+      "v": "n_tv_center",
+      "key": 0,
+      "name": "N-11 Outer Loop",
+      "length_m": 3656.0,
+      "travel_min": 6.37,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3672,
+          19.8732
+        ],
+        [
+          75.356258,
+          19.883652
+        ],
+        [
+          75.3478,
+          19.8962
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-43",
+      "u": "n_gulmandi",
+      "v": "n_seven_hills",
+      "key": 0,
+      "name": "Roshan Gate One-Way",
+      "length_m": 2057.5,
+      "travel_min": 4.12,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3292,
+          19.8832
+        ],
+        [
+          75.337302,
+          19.87995
+        ],
+        [
+          75.3442,
+          19.8746
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-44",
+      "u": "n_padegaon",
+      "v": "n_ghati",
+      "key": 0,
+      "name": "Padegaon - Ghati Rd",
+      "length_m": 2686.4,
+      "travel_min": 4.74,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3028,
+          19.87
+        ],
+        [
+          75.308305,
+          19.87959
+        ],
+        [
+          75.3156,
+          19.8879
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-45",
+      "u": "n_ghati",
+      "v": "n_padegaon",
+      "key": 0,
+      "name": "Padegaon - Ghati Rd",
+      "length_m": 2686.4,
+      "travel_min": 4.74,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3156,
+          19.8879
+        ],
+        [
+          75.309737,
+          19.878566
+        ],
+        [
+          75.3028,
+          19.87
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-46",
+      "u": "n_padegaon",
+      "v": "n_station",
+      "key": 0,
+      "name": "Station West Link",
+      "length_m": 1429.3,
+      "travel_min": 2.68,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3028,
+          19.87
+        ],
+        [
+          75.306475,
+          19.86534
+        ],
+        [
+          75.311,
+          19.8615
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-47",
+      "u": "n_station",
+      "v": "n_padegaon",
+      "key": 0,
+      "name": "Station West Link",
+      "length_m": 1429.3,
+      "travel_min": 2.68,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.311,
+          19.8615
+        ],
+        [
+          75.307155,
+          19.865996
+        ],
+        [
+          75.3028,
+          19.87
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-48",
+      "u": "n_nirala",
+      "v": "n_osmanpura",
+      "key": 0,
+      "name": "Adalat Rd",
+      "length_m": 1773.0,
+      "travel_min": 3.52,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3204,
+          19.8805
+        ],
+        [
+          75.322568,
+          19.873634
+        ],
+        [
+          75.3258,
+          19.8672
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-49",
+      "u": "n_osmanpura",
+      "v": "n_nirala",
+      "key": 0,
+      "name": "Adalat Rd",
+      "length_m": 1773.0,
+      "travel_min": 3.52,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3258,
+          19.8672
+        ],
+        [
+          75.323419,
+          19.87398
+        ],
+        [
+          75.3204,
+          19.8805
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-50",
+      "u": "n_kranti",
+      "v": "n_osmanpura",
+      "key": 0,
+      "name": "Kranti - Osmanpura Rd",
+      "length_m": 1155.6,
+      "travel_min": 2.04,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3282,
+          19.8762
+        ],
+        [
+          75.32736,
+          19.871604
+        ],
+        [
+          75.3258,
+          19.8672
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-51",
+      "u": "n_osmanpura",
+      "v": "n_kranti",
+      "key": 0,
+      "name": "Kranti - Osmanpura Rd",
+      "length_m": 1155.6,
+      "travel_min": 2.04,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3258,
+          19.8672
+        ],
+        [
+          75.326784,
+          19.871758
+        ],
+        [
+          75.3282,
+          19.8762
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-52",
+      "u": "n_station",
+      "v": "n_osmanpura",
+      "key": 0,
+      "name": "Railway Station Rd",
+      "length_m": 1873.2,
+      "travel_min": 3.31,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.311,
+          19.8615
+        ],
+        [
+          75.318229,
+          19.864794
+        ],
+        [
+          75.3258,
+          19.8672
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-53",
+      "u": "n_osmanpura",
+      "v": "n_station",
+      "key": 0,
+      "name": "Railway Station Rd",
+      "length_m": 1873.2,
+      "travel_min": 3.31,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3258,
+          19.8672
+        ],
+        [
+          75.318503,
+          19.864084
+        ],
+        [
+          75.311,
+          19.8615
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-54",
+      "u": "n_station",
+      "v": "n_beed_bypass",
+      "key": 0,
+      "name": "South Station Bypass",
+      "length_m": 4515.1,
+      "travel_min": 7.27,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.311,
+          19.8615
+        ],
+        [
+          75.32903,
+          19.854518
+        ],
+        [
+          75.3482,
+          19.852
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-55",
+      "u": "n_beed_bypass",
+      "v": "n_station",
+      "key": 0,
+      "name": "South Station Bypass",
+      "length_m": 4515.1,
+      "travel_min": 7.27,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3482,
+          19.852
+        ],
+        [
+          75.329942,
+          19.858089
+        ],
+        [
+          75.311,
+          19.8615
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-56",
+      "u": "n_osmanpura",
+      "v": "n_sutgirni",
+      "key": 0,
+      "name": "Garkheda Main Rd",
+      "length_m": 2795.7,
+      "travel_min": 5.23,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3258,
+          19.8672
+        ],
+        [
+          75.33706,
+          19.86328
+        ],
+        [
+          75.3488,
+          19.8612
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-57",
+      "u": "n_sutgirni",
+      "v": "n_osmanpura",
+      "key": 0,
+      "name": "Garkheda Main Rd",
+      "length_m": 2795.7,
+      "travel_min": 5.23,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3488,
+          19.8612
+        ],
+        [
+          75.337444,
+          19.864752
+        ],
+        [
+          75.3258,
+          19.8672
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-58",
+      "u": "n_seven_hills",
+      "v": "n_sutgirni",
+      "key": 0,
+      "name": "Gajanan Maharaj Rd",
+      "length_m": 1753.6,
+      "travel_min": 3.09,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3442,
+          19.8746
+        ],
+        [
+          75.34717,
+          19.86813
+        ],
+        [
+          75.3488,
+          19.8612
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-59",
+      "u": "n_sutgirni",
+      "v": "n_seven_hills",
+      "key": 0,
+      "name": "Gajanan Maharaj Rd",
+      "length_m": 1753.6,
+      "travel_min": 3.09,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3488,
+          19.8612
+        ],
+        [
+          75.346098,
+          19.867762
+        ],
+        [
+          75.3442,
+          19.8746
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-60",
+      "u": "n_sutgirni",
+      "v": "n_beed_bypass",
+      "key": 0,
+      "name": "Sutgirni - Beed Bypass",
+      "length_m": 1147.9,
+      "travel_min": 1.64,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3488,
+          19.8612
+        ],
+        [
+          75.348868,
+          19.856576
+        ],
+        [
+          75.3482,
+          19.852
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-61",
+      "u": "n_beed_bypass",
+      "v": "n_sutgirni",
+      "key": 0,
+      "name": "Sutgirni - Beed Bypass",
+      "length_m": 1147.9,
+      "travel_min": 1.64,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3482,
+          19.852
+        ],
+        [
+          75.348279,
+          19.856614
+        ],
+        [
+          75.3488,
+          19.8612
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-62",
+      "u": "n_sutgirni",
+      "v": "n_mukundwadi",
+      "key": 0,
+      "name": "Garkheda - Mukundwadi",
+      "length_m": 2462.9,
+      "travel_min": 4.1,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3488,
+          19.8612
+        ],
+        [
+          75.35925,
+          19.85965
+        ],
+        [
+          75.3698,
+          19.8602
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-63",
+      "u": "n_mukundwadi",
+      "v": "n_sutgirni",
+      "key": 0,
+      "name": "Garkheda - Mukundwadi",
+      "length_m": 2462.9,
+      "travel_min": 4.1,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3698,
+          19.8602
+        ],
+        [
+          75.35933,
+          19.86133
+        ],
+        [
+          75.3488,
+          19.8612
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-64",
+      "u": "n_beed_bypass",
+      "v": "n_mukundwadi",
+      "key": 0,
+      "name": "Beed Bypass East",
+      "length_m": 2728.4,
+      "travel_min": 3.92,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3482,
+          19.852
+        ],
+        [
+          75.358508,
+          19.857396
+        ],
+        [
+          75.3698,
+          19.8602
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-65",
+      "u": "n_mukundwadi",
+      "v": "n_beed_bypass",
+      "key": 0,
+      "name": "Beed Bypass East",
+      "length_m": 2728.4,
+      "travel_min": 3.92,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3698,
+          19.8602
+        ],
+        [
+          75.359295,
+          19.855322
+        ],
+        [
+          75.3482,
+          19.852
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-66",
+      "u": "n_cidco",
+      "v": "n_mukundwadi",
+      "key": 0,
+      "name": "CIDCO South Link",
+      "length_m": 2591.8,
+      "travel_min": 4.86,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3575,
+          19.8775
+        ],
+        [
+          75.364342,
+          19.869342
+        ],
+        [
+          75.3698,
+          19.8602
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-67",
+      "u": "n_mukundwadi",
+      "v": "n_cidco",
+      "key": 0,
+      "name": "CIDCO South Link",
+      "length_m": 2591.8,
+      "travel_min": 4.86,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3698,
+          19.8602
+        ],
+        [
+          75.363235,
+          19.868555
+        ],
+        [
+          75.3575,
+          19.8775
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-68",
+      "u": "n_prozone",
+      "v": "n_mukundwadi",
+      "key": 0,
+      "name": "MIDC Link Rd",
+      "length_m": 1647.4,
+      "travel_min": 2.75,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3672,
+          19.8732
+        ],
+        [
+          75.36811,
+          19.866622
+        ],
+        [
+          75.3698,
+          19.8602
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-69",
+      "u": "n_mukundwadi",
+      "v": "n_prozone",
+      "key": 0,
+      "name": "MIDC Link Rd",
+      "length_m": 1647.4,
+      "travel_min": 2.75,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3698,
+          19.8602
+        ],
+        [
+          75.368734,
+          19.866747
+        ],
+        [
+          75.3672,
+          19.8732
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-70",
+      "u": "n_mukundwadi",
+      "v": "n_airport",
+      "key": 0,
+      "name": "Mukundwadi - Airport Link",
+      "length_m": 1416.2,
+      "travel_min": 2.12,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3698,
+          19.8602
+        ],
+        [
+          75.374768,
+          19.863516
+        ],
+        [
+          75.3802,
+          19.866
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-71",
+      "u": "n_airport",
+      "v": "n_mukundwadi",
+      "key": 0,
+      "name": "Mukundwadi - Airport Link",
+      "length_m": 1416.2,
+      "travel_min": 2.12,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": false,
+      "geometry": [
+        [
+          75.3802,
+          19.866
+        ],
+        [
+          75.375139,
+          19.86285
+        ],
+        [
+          75.3698,
+          19.8602
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-72",
+      "u": "n_osmanpura",
+      "v": "n_seven_hills",
+      "key": 0,
+      "name": "Underpass Construction (Closed)",
+      "length_m": 2343.9,
+      "travel_min": 4.69,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": true,
+      "geometry": [
+        [
+          75.3258,
+          19.8672
+        ],
+        [
+          75.335,
+          19.8709
+        ],
+        [
+          75.3442,
+          19.8746
+        ]
+      ]
+    },
+    {
+      "edge_id": "S-73",
+      "u": "n_seven_hills",
+      "v": "n_osmanpura",
+      "key": 0,
+      "name": "Underpass Construction (Closed)",
+      "length_m": 2343.9,
+      "travel_min": 4.69,
+      "mode": "drive",
+      "access": [
+        "drive"
+      ],
+      "is_closed": true,
+      "geometry": [
+        [
+          75.3442,
+          19.8746
+        ],
+        [
+          75.335,
+          19.8709
+        ],
+        [
+          75.3258,
+          19.8672
+        ]
+      ]
+    }
+  ],
+  "evidence": {
+    "S-01": {
+      "accident_history": {
+        "value": 0.86,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.82,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.74,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-02": {
+      "accident_history": {
+        "value": 0.875,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.805,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.755,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-03": {
+      "accident_history": {
+        "value": 0.21,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.17,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.19,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-04": {
+      "accident_history": {
+        "value": 0.15,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.23,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.13,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-05": {
+      "accident_history": {
+        "value": 0.165,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.215,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.145,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-06": {
+      "accident_history": {
+        "value": 0.18,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.16,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-07": {
+      "accident_history": {
+        "value": 0.495,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.425,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.415,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-08": {
+      "accident_history": {
+        "value": 0.51,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.41,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.43,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-09": {
+      "accident_history": {
+        "value": 0.75,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.75,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.65,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-10": {
+      "accident_history": {
+        "value": 0.765,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.735,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.665,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-11": {
+      "accident_history": {
+        "value": 0.18,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.16,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-12": {
+      "accident_history": {
+        "value": 0.195,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.185,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2026-10-01T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.175,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-13": {
+      "accident_history": {
+        "value": 0.21,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.17,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.19,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-14": {
+      "accident_history": {
+        "value": 0.15,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.23,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.13,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-15": {
+      "accident_history": {
+        "value": 0.165,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.215,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.145,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-16": {
+      "accident_history": {
+        "value": 0.18,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.16,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-17": {
+      "accident_history": {
+        "value": 0.195,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.185,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.175,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-18": {
+      "accident_history": {
+        "value": 0.21,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.17,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.19,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-19": {
+      "accident_history": {
+        "value": 0.75,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.75,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.65,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-20": {
+      "accident_history": {
+        "value": 0.765,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.735,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.665,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-21": {
+      "accident_history": {
+        "value": 0.18,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.16,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-22": {
+      "accident_history": {
+        "value": 0.195,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.185,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.175,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-23": {
+      "accident_history": {
+        "value": 0.89,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.79,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.77,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-24": {
+      "accident_history": {
+        "value": 0.83,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.85,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.71,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-25": {
+      "accident_history": {
+        "value": 0.465,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.455,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.385,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-26": {
+      "accident_history": {
+        "value": 0.48,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.4,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-27": {
+      "accident_history": {
+        "value": 0.875,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.805,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.755,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-28": {
+      "accident_history": {
+        "value": 0.89,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.79,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.77,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-29": {
+      "accident_history": {
+        "value": 0.15,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.23,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.13,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-30": {
+      "accident_history": {
+        "value": 0.165,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.215,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.145,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-31": {
+      "accident_history": {
+        "value": 0.78,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.68,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-32": {
+      "accident_history": {
+        "value": 0.795,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.705,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.695,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-33": {
+      "accident_history": {
+        "value": 0.51,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.41,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.43,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-34": {
+      "accident_history": {
+        "value": 0.45,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.47,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.37,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-35": {
+      "accident_history": {
+        "value": 0.165,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.215,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.145,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-36": {
+      "accident_history": {
+        "value": 0.18,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.16,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-37": {
+      "accident_history": {
+        "value": 0.195,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.185,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.175,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-38": {
+      "accident_history": {
+        "value": 0.21,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.17,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.19,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-39": {
+      "accident_history": {
+        "value": 0.15,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.23,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.13,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-40": {
+      "accident_history": {
+        "value": 0.165,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.215,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.145,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-41": {
+      "accident_history": {
+        "value": 0.18,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.16,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-42": {
+      "accident_history": {
+        "value": 0.195,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.185,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.175,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-43": {
+      "accident_history": {
+        "value": 0.51,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.41,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.43,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-44": {
+      "accident_history": {
+        "value": 0.45,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.47,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.37,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-45": {
+      "accident_history": {
+        "value": 0.465,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.455,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.385,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-46": {
+      "accident_history": {
+        "value": 0.78,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.68,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-47": {
+      "accident_history": {
+        "value": 0.795,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.705,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.695,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-48": {
+      "accident_history": {
+        "value": 0.21,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.17,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.19,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-49": {
+      "accident_history": {
+        "value": 0.15,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.23,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.13,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-50": {
+      "accident_history": {
+        "value": 0.765,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.735,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.665,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-51": {
+      "accident_history": {
+        "value": 0.78,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.68,
+        "quality": 0.8,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-52": {
+      "accident_history": {
+        "value": 0.495,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.425,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.415,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-53": {
+      "accident_history": {
+        "value": 0.51,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.41,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.43,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-54": {
+      "accident_history": {
+        "value": 0.15,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.23,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.13,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-55": {
+      "accident_history": {
+        "value": 0.165,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.215,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.145,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-56": {
+      "accident_history": {
+        "value": 0.18,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.16,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-57": {
+      "accident_history": {
+        "value": 0.195,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.185,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.175,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-58": {
+      "accident_history": {
+        "value": 0.51,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.41,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.43,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-59": {
+      "accident_history": {
+        "value": 0.45,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.47,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.37,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-60": {
+      "accident_history": {
+        "value": 0.165,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.215,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.145,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-61": {
+      "accident_history": {
+        "value": 0.18,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.16,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-62": {
+      "accident_history": {
+        "value": 0.495,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.425,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.415,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-63": {
+      "accident_history": {
+        "value": 0.51,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.41,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.43,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-64": {
+      "accident_history": {
+        "value": 0.15,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.23,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.13,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-65": {
+      "accident_history": {
+        "value": 0.165,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.215,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.145,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-66": {
+      "accident_history": {
+        "value": 0.52,
+        "quality": 0.45,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.55,
+        "quality": 0.47,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.6,
+        "quality": 0.41,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.38,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-67": {
+      "accident_history": {
+        "value": 0.535,
+        "quality": 0.45,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.535,
+        "quality": 0.47,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.615,
+        "quality": 0.41,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.38,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-68": {
+      "accident_history": {
+        "value": 0.51,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.41,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.43,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-69": {
+      "accident_history": {
+        "value": 0.45,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.47,
+        "quality": 0.87,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.37,
+        "quality": 0.81,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-70": {
+      "accident_history": {
+        "value": 0.165,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.215,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.145,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-71": {
+      "accident_history": {
+        "value": 0.18,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.9,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.16,
+        "quality": 0.84,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-72": {
+      "accident_history": {
+        "value": 0.875,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.805,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.755,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-73": {
+      "accident_history": {
+        "value": 0.89,
+        "quality": 0.86,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-incidents"
+      },
+      "road_surface": {
+        "value": 0.79,
+        "quality": 0.88,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "lighting": {
+        "value": 0.77,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-lighting"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.85,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    }
+  },
+  "limited_evidence": {
+    "S-01": {
+      "road_surface": {
+        "value": 0.82,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-02": {
+      "road_surface": {
+        "value": 0.82,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-03": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-04": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-05": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-06": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-07": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-08": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-09": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-10": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-11": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-12": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-13": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-14": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-15": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-16": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-17": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-18": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-19": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-20": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-21": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-22": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-23": {
+      "road_surface": {
+        "value": 0.82,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-24": {
+      "road_surface": {
+        "value": 0.82,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-25": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-26": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-27": {
+      "road_surface": {
+        "value": 0.82,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-28": {
+      "road_surface": {
+        "value": 0.82,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-29": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-30": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-31": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-32": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-33": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-34": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-35": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-36": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-37": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-38": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-39": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-40": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-41": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-42": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-43": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-44": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-45": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-46": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-47": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-48": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-49": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-50": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-51": {
+      "road_surface": {
+        "value": 0.72,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.42,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-52": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-53": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-54": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-55": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-56": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-57": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-58": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-59": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-60": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-61": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-62": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-63": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-64": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-65": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-66": {
+      "road_surface": {
+        "value": 0.55,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.38,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-67": {
+      "road_surface": {
+        "value": 0.55,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.38,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-68": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-69": {
+      "road_surface": {
+        "value": 0.44,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.36,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-70": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-71": {
+      "road_surface": {
+        "value": 0.2,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.28,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-72": {
+      "road_surface": {
+        "value": 0.82,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    },
+    "S-73": {
+      "road_surface": {
+        "value": 0.82,
+        "quality": 0.82,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-surface"
+      },
+      "weather": {
+        "value": 0.48,
+        "quality": 0.78,
+        "is_synthetic": true,
+        "observed_at": "2026-12-21T00:00:00Z",
+        "expires_at": "2027-06-30T00:00:00Z",
+        "source_id": "src-demo-weather"
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "src-demo-graph",
+      "provider": "SafeRoute AI Synthetic Pilot Graph (Chhatrapati Sambhajinagar coords)",
+      "license": "Project fixture (MIT); replace with OpenStreetMap (ODbL) via scripts/prepare_graph.py",
+      "resolution": "Segment-level demo network (20 junctions)",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.9,
+      "provenance_url": "https://www.openstreetmap.org/copyright",
+      "is_synthetic": true
+    },
+    {
+      "id": "src-demo-incidents",
+      "provider": "Synthetic Fixture \u2014 Incident History Proxy",
+      "license": "Synthetic demo only (not real MoRTH records)",
+      "resolution": "Per directed edge",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.82,
+      "provenance_url": "https://data.gov.in/",
+      "is_synthetic": true
+    },
+    {
+      "id": "src-demo-surface",
+      "provider": "Synthetic Fixture \u2014 Road Surface & Pothole Proxy",
+      "license": "Synthetic demo only",
+      "resolution": "Per directed edge",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.84,
+      "provenance_url": "https://www.openstreetmap.org/copyright",
+      "is_synthetic": true
+    },
+    {
+      "id": "src-demo-lighting",
+      "provider": "Synthetic Fixture \u2014 Street Lighting Proxy",
+      "license": "Synthetic demo only",
+      "resolution": "Per directed edge (mode/time dependent)",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.78,
+      "provenance_url": "https://www.openstreetmap.org/copyright",
+      "is_synthetic": true
+    },
+    {
+      "id": "src-demo-weather",
+      "provider": "Synthetic Fixture \u2014 Baseline Weather Hazard",
+      "license": "Synthetic demo only",
+      "resolution": "City-wide pilot snapshot",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.75,
+      "provenance_url": "https://open-meteo.com/",
+      "is_synthetic": true
+    }
+  ],
+  "facilities": [
+    {
+      "id": "fac-h1",
+      "name": "Government Medical College & Hospital (Ghati)",
+      "category": "hospital",
+      "lat": 19.8879,
+      "lon": 75.3156,
+      "address_hint": "University Rd, Panchakki area",
+      "source_id": "src-demo-graph",
+      "observed_at": "2026-12-21T00:00:00Z",
+      "note": "Demo mapped location only; live availability not verified."
+    },
+    {
+      "id": "fac-h2",
+      "name": "Seth Nandlal Dhoot Hospital (Demo Ref)",
+      "category": "hospital",
+      "lat": 19.8738,
+      "lon": 75.3602,
+      "address_hint": "Jalna Rd, Chikalthana corridor",
+      "source_id": "src-demo-graph",
+      "observed_at": "2026-12-21T00:00:00Z",
+      "note": "Demo mapped location only; live availability not verified."
+    },
+    {
+      "id": "fac-h3",
+      "name": "MGM Medical Center & Hospital (Demo Ref)",
+      "category": "hospital",
+      "lat": 19.8794,
+      "lon": 75.351,
+      "address_hint": "N-6, CIDCO",
+      "source_id": "src-demo-graph",
+      "observed_at": "2026-12-21T00:00:00Z",
+      "note": "Demo mapped location only; live availability not verified."
+    },
+    {
+      "id": "fac-p1",
+      "name": "Kranti Chowk Police Station (Demo Ref)",
+      "category": "police",
+      "lat": 19.8758,
+      "lon": 75.3272,
+      "address_hint": "Near Kranti Chowk",
+      "source_id": "src-demo-graph",
+      "observed_at": "2026-12-21T00:00:00Z",
+      "note": "Demo mapped location only; status unknown."
+    },
+    {
+      "id": "fac-p2",
+      "name": "CIDCO Police Station (Demo Ref)",
+      "category": "police",
+      "lat": 19.8788,
+      "lon": 75.3562,
+      "address_hint": "Near CIDCO Bus Stand",
+      "source_id": "src-demo-graph",
+      "observed_at": "2026-12-21T00:00:00Z",
+      "note": "Demo mapped location only; status unknown."
+    },
+    {
+      "id": "fac-p3",
+      "name": "Begumpura Police Station (Demo Ref)",
+      "category": "police",
+      "lat": 19.8961,
+      "lon": 75.3134,
+      "address_hint": "University Rd, Begumpura",
+      "source_id": "src-demo-graph",
+      "observed_at": "2026-12-21T00:00:00Z",
+      "note": "Demo mapped location only; status unknown."
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "lm_bamu",
+      "name": "Campus Gate (Dr. BAMU)",
+      "short_label": "Campus gate",
+      "lat": 19.9016,
+      "lon": 75.3118,
+      "description": "North-west university entrance"
+    },
+    {
+      "id": "lm_library",
+      "name": "City Library / Town Hall",
+      "short_label": "City library",
+      "lat": 19.8878,
+      "lon": 75.3245,
+      "description": "Central civic junction"
+    },
+    {
+      "id": "lm_kranti",
+      "name": "Kranti Chowk",
+      "short_label": "Kranti Chowk",
+      "lat": 19.8762,
+      "lon": 75.3282,
+      "description": "Central arterial intersection"
+    },
+    {
+      "id": "lm_station",
+      "name": "Aurangabad Railway Station",
+      "short_label": "Railway station",
+      "lat": 19.8615,
+      "lon": 75.311,
+      "description": "South-west transit hub"
+    },
+    {
+      "id": "lm_cidco",
+      "name": "CIDCO Bus Stand / Cannaught",
+      "short_label": "CIDCO Bus Stand",
+      "lat": 19.8775,
+      "lon": 75.3575,
+      "description": "Eastern commercial hub"
+    },
+    {
+      "id": "lm_prozone",
+      "name": "Prozone Mall / API Corner",
+      "short_label": "Prozone Mall",
+      "lat": 19.8732,
+      "lon": 75.3672,
+      "description": "East Jalna Road corridor"
+    },
+    {
+      "id": "lm_airport",
+      "name": "Chikalthana Airport Corridor",
+      "short_label": "Airport corridor",
+      "lat": 19.866,
+      "lon": 75.3802,
+      "description": "Far-east airport road"
+    },
+    {
+      "id": "lm_sutgirni",
+      "name": "Sutgirni Chowk / Garkheda",
+      "short_label": "Sutgirni Chowk",
+      "lat": 19.8612,
+      "lon": 75.3488,
+      "description": "South-east residential junction"
+    }
+  ],
+  "limitations": [
+    "All hazard, lighting, surface, weather, and incident values are synthetic demo fixtures.",
+    "Segment S-12 intentionally carries an expired surface record to verify expiry handling.",
+    "Drive mode v1.0 only; walking and two-wheeler graphs require separate validation.",
+    "Candidate search across lambda values is approximate, not globally optimal under the detour cap.",
+    "Mapped emergency facilities do not confirm live availability, staffing, or reachability.",
+    "Scores are relative risk proxies \u2014 never probabilities of injury or safety guarantees."
+  ]
+}

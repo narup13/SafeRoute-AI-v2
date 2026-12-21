@@ -1,0 +1,6 @@
+lat,lon,severity,observed_at,source_id,license,traffic_volume,note
+# Template ONLY — replace with lawful, geocoded MoRTH / data.gov.in / local police records.
+# severity: 1 (minor) to 5 (fatal/major) OR normalized 0.0–1.0.
+# traffic_volume: optional daily AADT/exposure count; leave blank to flag unnormalized exposure bias.
+# Example row (commented out so template is never ingested accidentally):
+# 19.8762,75.3282,4,2026-06-15T20:30:00Z,src-local-police-2026,Open Government Data License India,12000,Junction blackspot

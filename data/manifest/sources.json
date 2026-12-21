@@ -1,0 +1,54 @@
+{
+  "sources": [
+    {
+      "id": "src-demo-graph",
+      "provider": "SafeRoute AI Synthetic Pilot Graph (Chhatrapati Sambhajinagar coords)",
+      "license": "Project fixture (MIT); replace with OpenStreetMap (ODbL) via scripts/prepare_graph.py",
+      "resolution": "Segment-level demo network (20 junctions)",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.9,
+      "provenance_url": "https://www.openstreetmap.org/copyright",
+      "is_synthetic": true
+    },
+    {
+      "id": "src-demo-incidents",
+      "provider": "Synthetic Fixture \u2014 Incident History Proxy",
+      "license": "Synthetic demo only (not real MoRTH records)",
+      "resolution": "Per directed edge",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.82,
+      "provenance_url": "https://data.gov.in/",
+      "is_synthetic": true
+    },
+    {
+      "id": "src-demo-surface",
+      "provider": "Synthetic Fixture \u2014 Road Surface & Pothole Proxy",
+      "license": "Synthetic demo only",
+      "resolution": "Per directed edge",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.84,
+      "provenance_url": "https://www.openstreetmap.org/copyright",
+      "is_synthetic": true
+    },
+    {
+      "id": "src-demo-lighting",
+      "provider": "Synthetic Fixture \u2014 Street Lighting Proxy",
+      "license": "Synthetic demo only",
+      "resolution": "Per directed edge (mode/time dependent)",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.78,
+      "provenance_url": "https://www.openstreetmap.org/copyright",
+      "is_synthetic": true
+    },
+    {
+      "id": "src-demo-weather",
+      "provider": "Synthetic Fixture \u2014 Baseline Weather Hazard",
+      "license": "Synthetic demo only",
+      "resolution": "City-wide pilot snapshot",
+      "retrieved_at": "2026-12-21T00:00:00Z",
+      "reliability": 0.75,
+      "provenance_url": "https://open-meteo.com/",
+      "is_synthetic": true
+    }
+  ]
+}

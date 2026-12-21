@@ -1,0 +1,17 @@
+{
+  "name": "SafeRoute AI — Route Comparison",
+  "short_name": "SafeRoute AI",
+  "description": "Confidence-aware road-risk decision support for Chhatrapati Sambhajinagar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EAF4F3",
+  "theme_color": "#087D79",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

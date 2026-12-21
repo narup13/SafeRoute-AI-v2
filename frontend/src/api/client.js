@@ -1,0 +1,154 @@
+/**
+ * SafeRoute AI API client.
+ * Uses VITE_API_BASE_URL in production (e.g. Render backend), or relative /api/v1 via Vite proxy locally.
+ */
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+const PREFIX = `${API_BASE}/api/v1`;
+
+async function requestJson(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(`${PREFIX}${path}`, {
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        ...(options.headers || {}),
+      },
+      ...options,
+    });
+  } catch (err) {
+    const error = new Error(
+      "Could not reach the SafeRoute AI service. Check your connection or retry."
+    );
+    error.code = "NETWORK_ERROR";
+    error.status = 0;
+    throw error;
+  }
+
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const apiErr = data?.error || {};
+    const error = new Error(apiErr.message || `Request failed (HTTP ${response.status}).`);
+    error.code = apiErr.code || `HTTP_${response.status}`;
+    error.status = response.status;
+    error.details = apiErr.details || null;
+    throw error;
+  }
+
+  return data;
+}
+
+export function fetchHealth() {
+  return requestJson("/health");
+}
+
+export function fetchLandmarks() {
+  return requestJson("/landmarks");
+}
+
+export function compareRoutes(payload) {
+  return requestJson("/routes/compare", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchDataStatus() {
+  return requestJson("/data/status");
+}
+
+export function fetchFacilities() {
+  return requestJson("/facilities");
+}
+
+export function fetchReports() {
+  return requestJson("/reports");
+}
+
+export function submitHazardReport(payload) {
+  return requestJson("/reports", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchWeatherCurrent(refresh = false) {
+  return requestJson(`/weather/current${refresh ? "?refresh=true" : ""}`);
+}
+
+export function searchPlaces(query) {
+  return requestJson(`/geocode?q=${encodeURIComponent(query)}&limit=6`);
+}
+
+/**
+ * Build a Google Maps turn-by-turn handoff URL with sampled waypoints along the chosen GeoJSON route.
+ */
+export function buildGoogleMapsUrl(route, mode = "drive") {
+  const coords = route?.geometry?.coordinates || [];
+  if (coords.length < 2) return null;
+  const origin = `${coords[0][1]},${coords[0][0]}`;
+  const dest = `${coords[coords.length - 1][1]},${coords[coords.length - 1][0]}`;
+
+  // Sample up to 6 intermediate waypoints so Google Maps follows the chosen corridor.
+  const inner = coords.slice(1, -1);
+  const waypoints = [];
+  if (inner.length > 0) {
+    const step = Math.max(1, Math.ceil(inner.length / 6));
+    for (let i = 0; i < inner.length && waypoints.length < 6; i += step) {
+      waypoints.push(`${inner[i][1]},${inner[i][0]}`);
+    }
+  }
+
+  const gMode = mode === "walk" ? "walking" : mode === "two_wheeler" ? "two-wheeler" : "driving";
+  const params = new URLSearchParams({
+    api: "1",
+    origin,
+    destination: dest,
+    travelmode: gMode,
+  });
+  if (waypoints.length > 0) {
+    params.set("waypoints", waypoints.join("|"));
+  }
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
+
+/**
+ * Build an OpenStreetMap directions handoff URL (GraphHopper/FOSSGIS routing).
+ */
+export function buildOpenStreetMapUrl(route, mode = "drive") {
+  const coords = route?.geometry?.coordinates || [];
+  if (coords.length < 2) return null;
+  const oLat = coords[0][1];
+  const oLon = coords[0][0];
+  const dLat = coords[coords.length - 1][1];
+  const dLon = coords[coords.length - 1][0];
+  const engine = mode === "walk" ? "fossgis_osrm_foot" : "fossgis_osrm_car";
+  return `https://www.openstreetmap.org/directions?engine=${engine}&route=${oLat}%2C${oLon}%3B${dLat}%2C${dLon}`;
+}
+
+export function fetchAdminReports(token, status = "pending_review") {
+  return requestJson(`/admin/reports?status=${encodeURIComponent(status)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function reviewAdminReport(token, reportId, payload) {
+  return requestJson(`/admin/reports/${encodeURIComponent(reportId)}/review`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function publishVerifiedSnapshot(token) {
+  return requestJson("/admin/snapshots/publish", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}

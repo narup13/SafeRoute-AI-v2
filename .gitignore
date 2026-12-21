@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# Node / Vite
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# OSMnx HTTP cache (large temporary responses)
+cache/
+
+# Local runtime DB & generated city graphs (keep fixtures tracked)
+data/runtime/
+data/raw/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.bak
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
