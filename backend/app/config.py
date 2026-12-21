@@ -32,8 +32,13 @@ class Settings:
     )
     # Optional Supabase / Neon PostgreSQL + PostGIS connection URL (overrides SQLite when set)
     database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", ""))
-    # Fail-closed Bearer token for authenticated moderator queue (/api/v1/admin/*)
+    # Fail-closed break-glass Bearer token for local/admin CLI (/api/v1/admin/*)
     moderator_api_key: str = field(default_factory=lambda: os.getenv("MODERATOR_API_KEY", ""))
+    # Supabase Auth JWT verification settings (server-side only; NEVER put service_role key in frontend)
+    supabase_url: str = field(default_factory=lambda: os.getenv("SUPABASE_URL", ""))
+    supabase_jwt_secret: str = field(default_factory=lambda: os.getenv("SUPABASE_JWT_SECRET", ""))
+    supabase_jwt_issuer: str = field(default_factory=lambda: os.getenv("SUPABASE_JWT_ISSUER", ""))
+    supabase_jwt_audience: str = field(default_factory=lambda: os.getenv("SUPABASE_JWT_AUDIENCE", "authenticated"))
     published_snapshots_dir: Path = field(
         default_factory=lambda: Path(
             os.getenv("PUBLISHED_SNAPSHOTS_DIR", str(ROOT_DIR / "data" / "runtime" / "snapshots"))

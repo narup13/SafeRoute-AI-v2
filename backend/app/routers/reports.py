@@ -13,8 +13,9 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import httpx
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
+from app.auth import AuthenticatedActor, get_optional_user
 from app.config import settings
 from app.schemas.contracts import Coordinate, HazardReportRequest, HazardReportResponse
 
@@ -74,7 +75,11 @@ def _verify_turnstile_if_enabled(token: str | None, remote_ip: str) -> None:
 
 
 @router.post("/reports", response_model=HazardReportResponse, status_code=status.HTTP_202_ACCEPTED)
-def post_hazard_report(payload: HazardReportRequest, request: Request) -> HazardReportResponse:
+def post_hazard_report(
+    payload: HazardReportRequest,
+    request: Request,
+    actor: AuthenticatedActor | None = Depends(get_optional_user),
+) -> HazardReportResponse:
     limiter = request.app.state.report_limiter
     client_ip = request.client.host if request.client else "unknown"
     if not limiter.allow(client_ip):
@@ -125,6 +130,7 @@ def post_hazard_report(payload: HazardReportRequest, request: Request) -> Hazard
         "expires_at": expires.isoformat(),
         "status": "pending_review",
         "duplicate_of": duplicate_of,
+        "submitted_by": actor.user_id if actor is not None else None,
     }
     db.insert_report(record)
 

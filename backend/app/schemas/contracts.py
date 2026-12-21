@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 TravelMode = Literal["drive", "two_wheeler", "walk"]
 DataMode = Literal["demo", "observed"]
@@ -320,3 +320,60 @@ class PublishSnapshotResponse(BaseModel):
     edges_updated: int
     published_at: str
     message: str
+
+
+# ---- Authenticated User Profile, Emergency Contacts & Saved Locations ----
+UserRole = Literal["user", "moderator", "admin"]
+
+
+class UserProfileResponse(BaseModel):
+    id: str
+    display_name: str | None = None
+    role: UserRole
+    email: str | None = None
+    email_verified: bool = False
+    preferred_mode: TravelMode = "drive"
+    preferred_lang: Literal["en", "mr", "hi"] = "en"
+    created_at: str
+    updated_at: str
+
+
+class UpdateProfileRequest(BaseModel):
+    # Strict schema rejects client-supplied fields like `role` with 422!
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: str | None = Field(default=None, max_length=80)
+    preferred_mode: TravelMode | None = None
+    preferred_lang: Literal["en", "mr", "hi"] | None = None
+
+
+class EmergencyContactRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(..., min_length=1, max_length=80)
+    phone: str = Field(..., min_length=6, max_length=24)
+    relationship: str | None = Field(default=None, max_length=40)
+
+
+class EmergencyContactResponse(BaseModel):
+    id: str
+    name: str
+    phone: str
+    relationship: str | None = None
+    created_at: str
+
+
+class SavedLocationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    label: str = Field(..., min_length=1, max_length=80)
+    lat: float = Field(..., ge=-90.0, le=90.0)
+    lon: float = Field(..., ge=-180.0, le=180.0)
+
+
+class SavedLocationResponse(BaseModel):
+    id: str
+    label: str
+    lat: float
+    lon: float
+    created_at: str

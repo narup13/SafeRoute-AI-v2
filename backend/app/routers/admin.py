@@ -7,13 +7,13 @@ Fail-closed security:
 
 from __future__ import annotations
 
-import secrets
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+
+from app.auth import AuthenticatedActor, require_moderator_or_admin
+from app.config import settings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
-
-from app.config import settings
 from app.data.loader import load_snapshot
 from app.routing.engine import invalidate_prepared_cache
 from app.schemas.contracts import (
@@ -31,35 +31,6 @@ ACTION_TO_STATUS = {
     "reject": "rejected",
     "mark_duplicate": "duplicate",
 }
-
-
-def require_moderator(authorization: str | None = Header(default=None)) -> None:
-    configured = settings.moderator_api_key.strip()
-    if not configured:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail={
-                "code": "MODERATOR_AUTH_NOT_CONFIGURED",
-                "message": "Set MODERATOR_API_KEY on the server to enable moderator endpoints.",
-            },
-        )
-    if not authorization or not authorization.lower().startswith("bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={
-                "code": "UNAUTHORIZED",
-                "message": "Missing Bearer moderator token.",
-            },
-        )
-    token = authorization[7:].strip()
-    if not secrets.compare_digest(token, configured):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": "FORBIDDEN",
-                "message": "Invalid moderator token.",
-            },
-        )
 
 
 def _to_admin_item(row: dict) -> AdminReportItem:
@@ -81,25 +52,23 @@ def _to_admin_item(row: dict) -> AdminReportItem:
     )
 
 
-@router.get("/reports", response_model=list[AdminReportItem], dependencies=[Depends(require_moderator)])
+@router.get("/reports", response_model=list[AdminReportItem])
 def admin_list_reports(
     request: Request,
     report_status: str = Query(default="pending_review", alias="status"),
     limit: int = Query(default=50, ge=1, le=200),
+    _actor: AuthenticatedActor = Depends(require_moderator_or_admin),
 ) -> list[AdminReportItem]:
     rows = request.app.state.db.list_reports(status=report_status, limit=limit)
     return [_to_admin_item(row) for row in rows]
 
 
-@router.post(
-    "/reports/{report_id}/review",
-    response_model=AdminReportItem,
-    dependencies=[Depends(require_moderator)],
-)
+@router.post("/reports/{report_id}/review", response_model=AdminReportItem)
 def admin_review_report(
     report_id: str,
     payload: ModerationReviewRequest,
     request: Request,
+    actor: AuthenticatedActor = Depends(require_moderator_or_admin),
 ) -> AdminReportItem:
     new_status = ACTION_TO_STATUS[payload.action]
     expires_at = None
@@ -112,6 +81,7 @@ def admin_review_report(
         new_status=new_status,
         reviewer_note=payload.reviewer_note.strip() if payload.reviewer_note else None,
         expires_at=expires_at,
+        reviewer_id=actor.user_id,
     )
     if updated is None:
         raise HTTPException(
@@ -121,12 +91,11 @@ def admin_review_report(
     return _to_admin_item(updated)
 
 
-@router.post(
-    "/snapshots/publish",
-    response_model=PublishSnapshotResponse,
-    dependencies=[Depends(require_moderator)],
-)
-def admin_publish_snapshot(request: Request) -> PublishSnapshotResponse:
+@router.post("/snapshots/publish", response_model=PublishSnapshotResponse)
+def admin_publish_snapshot(
+    request: Request,
+    _actor: AuthenticatedActor = Depends(require_moderator_or_admin),
+) -> PublishSnapshotResponse:
     db = request.app.state.db
     approved = db.list_approved_active_reports()
     base_path = getattr(request.app.state, "snapshot_path", None) or settings.snapshot_path

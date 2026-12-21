@@ -1,0 +1,296 @@
+"""Supabase JWT verification & Role-Based Access Control (RBAC) for FastAPI.
+
+Security guarantees:
+  - Verifies JWT signature (HS256 via SUPABASE_JWT_SECRET OR RS256/ES256 via Supabase JWKS).
+  - Strictly enforces expiration (`exp`), issuer (`iss`), and audience (`aud`).
+  - Explicitly rejects `alg: none` and unknown algorithms.
+  - Authoritative role is ALWAYS loaded from the database `user_profiles` table —
+    never trusted from client-editable JWT metadata or request bodies.
+  - Supports roles: guest (unauthenticated), user, moderator, admin.
+"""
+
+from __future__ import annotations
+
+import logging
+import secrets
+from dataclasses import dataclass
+from typing import Any
+
+import jwt
+from fastapi import Depends, Header, HTTPException, Request, status
+from jwt import PyJWKClient
+
+import app.config as cfg
+
+logger = logging.getLogger("saferoute.auth")
+
+_JWKS_CACHE: dict[str, PyJWKClient] = {}
+
+
+@dataclass(frozen=True)
+class AuthenticatedActor:
+    user_id: str
+    role: str  # "user" | "moderator" | "admin"
+    email: str | None = None
+    email_verified: bool = False
+    auth_method: str = "supabase_jwt"  # "supabase_jwt" | "break_glass_key"
+
+
+def _effective_settings():
+    return cfg.settings
+
+
+def _get_expected_issuer(settings) -> str:
+    if settings.supabase_jwt_issuer.strip():
+        return settings.supabase_jwt_issuer.strip().rstrip("/")
+    if settings.supabase_url.strip():
+        return f"{settings.supabase_url.strip().rstrip('/')}/auth/v1"
+    return ""
+
+
+def _get_jwks_client(settings) -> PyJWKClient | None:
+    base = settings.supabase_url.strip().rstrip("/")
+    if not base:
+        return None
+    jwks_url = f"{base}/auth/v1/.well-known/jwks.json"
+    client = _JWKS_CACHE.get(jwks_url)
+    if client is None:
+        client = PyJWKClient(jwks_url, cache_jwk_set=True, lifespan=3600)
+        _JWKS_CACHE[jwks_url] = client
+    return client
+
+
+def is_supabase_auth_configured(settings=None) -> bool:
+    s = settings or _effective_settings()
+    return bool(s.supabase_jwt_secret.strip() or s.supabase_url.strip())
+
+
+def decode_and_verify_supabase_jwt(token: str, settings=None) -> dict[str, Any]:
+    """Verify Supabase access token signature, exp, iss, and aud."""
+    s = settings or _effective_settings()
+    expected_iss = _get_expected_issuer(s)
+    expected_aud = (s.supabase_jwt_audience or "authenticated").strip()
+
+    try:
+        header = jwt.get_unverified_header(token)
+    except jwt.PyJWTError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_TOKEN", "message": "Malformed authentication token."},
+        ) from exc
+
+    alg = str(header.get("alg", "")).upper()
+    if alg in ("", "NONE"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_TOKEN_ALG", "message": "Unsigned tokens are rejected."},
+        )
+
+    decode_kwargs: dict[str, Any] = {
+        "audience": expected_aud,
+        "options": {
+            "require": ["exp", "sub", "aud", "iss"],
+            "verify_signature": True,
+            "verify_exp": True,
+            "verify_aud": True,
+            "verify_iss": True,
+        },
+    }
+    if expected_iss:
+        decode_kwargs["issuer"] = expected_iss
+
+    try:
+        if alg == "HS256":
+            secret = s.supabase_jwt_secret.strip()
+            if not secret:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail={
+                        "code": "AUTH_NOT_CONFIGURED",
+                        "message": "SUPABASE_JWT_SECRET is not configured for HS256 token verification.",
+                    },
+                )
+            claims = jwt.decode(token, secret, algorithms=["HS256"], **decode_kwargs)
+        elif alg in ("RS256", "ES256"):
+            jwks = _get_jwks_client(s)
+            if jwks is None:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail={
+                        "code": "AUTH_NOT_CONFIGURED",
+                        "message": "SUPABASE_URL is required for asymmetric JWKS token verification.",
+                    },
+                )
+            signing_key = jwks.get_signing_key_from_jwt(token)
+            claims = jwt.decode(token, signing_key.key, algorithms=[alg], **decode_kwargs)
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail={"code": "UNSUPPORTED_TOKEN_ALG", "message": f"Unsupported JWT algorithm '{alg}'."},
+            )
+    except HTTPException:
+        raise
+    except jwt.ExpiredSignatureError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "TOKEN_EXPIRED", "message": "Session expired. Please sign in again."},
+        ) from exc
+    except jwt.InvalidIssuerError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_ISSUER", "message": "Token issuer verification failed."},
+        ) from exc
+    except jwt.InvalidAudienceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_AUDIENCE", "message": "Token audience verification failed."},
+        ) from exc
+    except jwt.PyJWTError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_TOKEN", "message": "Invalid authentication token signature."},
+        ) from exc
+
+    sub = str(claims.get("sub", "")).strip()
+    if not sub:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_TOKEN", "message": "Token missing subject (sub) claim."},
+        )
+    return claims
+
+
+def _build_actor_from_claims(claims: dict[str, Any], request: Request) -> AuthenticatedActor:
+    user_id = str(claims["sub"])
+    email = claims.get("email")
+    user_meta = claims.get("user_metadata") or {}
+    email_verified = bool(claims.get("email_confirmed_at") or user_meta.get("email_verified", False))
+    display_name = user_meta.get("display_name") or (email.split("@")[0] if isinstance(email, str) and "@" in email else None)
+
+    # Always resolve authoritative role from database — NEVER trust JWT client metadata!
+    db = request.app.state.db
+    profile = db.ensure_user_profile(user_id, display_name=display_name)
+    role = str(profile.get("role", "user"))
+    if role not in ("user", "moderator", "admin"):
+        role = "user"
+    return AuthenticatedActor(
+        user_id=user_id,
+        role=role,
+        email=str(email) if email else None,
+        email_verified=email_verified,
+        auth_method="supabase_jwt",
+    )
+
+
+def _extract_bearer(authorization: str | None) -> str | None:
+    if not authorization:
+        return None
+    if not authorization.lower().startswith("bearer "):
+        return None
+    token = authorization[7:].strip()
+    return token or None
+
+
+def get_optional_user(
+    request: Request,
+    authorization: str | None = Header(default=None),
+) -> AuthenticatedActor | None:
+    """Attach authenticated user if a valid Supabase JWT is sent; otherwise treat as Guest."""
+    token = _extract_bearer(authorization)
+    if not token:
+        return None
+    s = _effective_settings()
+    if not is_supabase_auth_configured(s):
+        return None
+    try:
+        claims = decode_and_verify_supabase_jwt(token, s)
+    except HTTPException:
+        return None
+    return _build_actor_from_claims(claims, request)
+
+
+def require_authenticated_user(
+    request: Request,
+    authorization: str | None = Header(default=None),
+) -> AuthenticatedActor:
+    """Require a valid, verified Supabase JWT (any role: user | moderator | admin)."""
+    s = _effective_settings()
+    if not is_supabase_auth_configured(s):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "code": "AUTH_NOT_CONFIGURED",
+                "message": "Supabase Auth is not configured on the server (set SUPABASE_URL / SUPABASE_JWT_SECRET).",
+            },
+        )
+    token = _extract_bearer(authorization)
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "UNAUTHORIZED", "message": "Authentication required. Please sign in."},
+        )
+    claims = decode_and_verify_supabase_jwt(token, s)
+    return _build_actor_from_claims(claims, request)
+
+
+def require_roles(*allowed_roles: str):
+    """Dependency enforcing DB-backed RBAC (with optional break-glass MODERATOR_API_KEY)."""
+
+    def _checker(
+        request: Request,
+        authorization: str | None = Header(default=None),
+    ) -> AuthenticatedActor:
+        s = _effective_settings()
+        break_glass = s.moderator_api_key.strip()
+        supa_ready = is_supabase_auth_configured(s)
+
+        if not supa_ready and not break_glass:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={
+                    "code": "MODERATOR_AUTH_NOT_CONFIGURED",
+                    "message": "Configure Supabase Auth or MODERATOR_API_KEY to enable moderator endpoints.",
+                },
+            )
+
+        token = _extract_bearer(authorization)
+        if not token:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail={"code": "UNAUTHORIZED", "message": "Missing Bearer authentication token."},
+            )
+
+        # Emergency break-glass static key (constant-time comparison)
+        if break_glass and secrets.compare_digest(token, break_glass):
+            if "moderator" in allowed_roles or "admin" in allowed_roles:
+                return AuthenticatedActor(
+                    user_id="break-glass-admin",
+                    role="admin",
+                    email=None,
+                    email_verified=True,
+                    auth_method="break_glass_key",
+                )
+
+        if not supa_ready:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={"code": "FORBIDDEN", "message": "Invalid moderator token."},
+            )
+
+        claims = decode_and_verify_supabase_jwt(token, s)
+        actor = _build_actor_from_claims(claims, request)
+        if actor.role not in allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "FORBIDDEN",
+                    "message": f"Requires role {' or '.join(allowed_roles)}. Current role: '{actor.role}'.",
+                },
+            )
+        return actor
+
+    return _checker
+
+
+require_moderator_or_admin = require_roles("moderator", "admin")
+require_admin = require_roles("admin")

@@ -14,7 +14,7 @@ from app.config import settings
 from app.data.db import create_database
 from app.data.loader import load_snapshot
 from app.risk.carre import load_calibrated_weights
-from app.routers import admin, data, facilities, health, live, reports, routes
+from app.routers import admin, data, facilities, health, live, me, reports, routes
 from app.services.geocode_service import GeocodeService
 from app.services.rate_limit import create_rate_limiter
 from app.services.weather_service import WeatherService
@@ -143,7 +143,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Accept", "Authorization"],
     )
 
@@ -193,6 +193,7 @@ def create_app() -> FastAPI:
     app.include_router(reports.router, prefix=settings.api_prefix)
     app.include_router(live.router, prefix=settings.api_prefix)
     app.include_router(admin.router, prefix=settings.api_prefix)
+    app.include_router(me.router, prefix=settings.api_prefix)
 
     @app.get("/")
     def root() -> dict[str, str]:
