@@ -78,7 +78,7 @@ Then set `SNAPSHOT_PATH=../data/runtime/osm_csn_drive.json` in your `.env` or ho
    - First: [001_postgis_hazard_reports.sql](../backend/migrations/001_postgis_hazard_reports.sql)
    - Second: [002_users_and_roles.sql](../backend/migrations/002_users_and_roles.sql)
 4. Set environment variables:
-   - **Backend (Render / local `.env`):** `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_JWT_SECRET` *(from Project Settings → API → JWT Secret)*, `SUPABASE_JWT_AUDIENCE=authenticated`.
+   - **Backend (Render / local `.env`):** `DATABASE_URL`, `SUPABASE_URL` *(auto-derives `SUPABASE_JWKS_URL` = `${SUPABASE_URL}/auth/v1/.well-known/jwks.json` and `SUPABASE_JWT_ISSUER` = `${SUPABASE_URL}/auth/v1`)*, `SUPABASE_JWT_AUDIENCE=authenticated`. **Leave `SUPABASE_JWT_SECRET` blank** for modern asymmetric (`ES256` / `RS256`) Supabase signing keys.
    - **Frontend (Cloudflare Pages / `frontend/.env`):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` *(PUBLIC anon key ONLY — NEVER put `service_role` key in frontend!)*.
 5. Bootstrap your first **admin** manually (after signing up once in the UI):
    ```sql

@@ -1,9 +1,11 @@
-"""Supabase JWT verification & Role-Based Access Control (RBAC) for FastAPI.
+"""Supabase JWT verification (JWKS-first asymmetric ES256/RS256) & DB-backed RBAC for FastAPI.
 
 Security guarantees:
-  - Verifies JWT signature (HS256 via SUPABASE_JWT_SECRET OR RS256/ES256 via Supabase JWKS).
-  - Strictly enforces expiration (`exp`), issuer (`iss`), and audience (`aud`).
-  - Explicitly rejects `alg: none` and unknown algorithms.
+  - Modern Supabase asymmetric signing keys verified via JWKS (`ES256`, `RS256`).
+  - Legacy `HS256` is rejected with 401 when only JWKS is configured (prevents algorithm downgrade).
+  - Strictly validates cryptographic signature, expiration (`exp`), issuer (`iss`), and audience (`aud`).
+  - Rejects `alg: none`, unknown algorithms, missing `kid` on asymmetric tokens, and missing `sub`.
+  - Fails closed (503) if issuer/JWKS cannot be determined or if JWKS endpoint is temporarily unreachable.
   - Authoritative role is ALWAYS loaded from the database `user_profiles` table —
     never trusted from client-editable JWT metadata or request bodies.
   - Supports roles: guest (unauthenticated), user, moderator, admin.
@@ -17,13 +19,15 @@ from dataclasses import dataclass
 from typing import Any
 
 import jwt
-from fastapi import Depends, Header, HTTPException, Request, status
+from fastapi import Header, HTTPException, Request, status
 from jwt import PyJWKClient
+from jwt.exceptions import PyJWKClientConnectionError, PyJWKClientError
 
 import app.config as cfg
 
 logger = logging.getLogger("saferoute.auth")
 
+ASYMMETRIC_ALGS: tuple[str, ...] = ("ES256", "RS256")
 _JWKS_CACHE: dict[str, PyJWKClient] = {}
 
 
@@ -48,28 +52,65 @@ def _get_expected_issuer(settings) -> str:
     return ""
 
 
-def _get_jwks_client(settings) -> PyJWKClient | None:
+def _get_jwks_url(settings) -> str:
+    explicit = getattr(settings, "supabase_jwks_url", "").strip()
+    if explicit:
+        return explicit
     base = settings.supabase_url.strip().rstrip("/")
-    if not base:
+    if base:
+        return f"{base}/auth/v1/.well-known/jwks.json"
+    return ""
+
+
+def _get_jwks_client(settings) -> PyJWKClient | None:
+    jwks_url = _get_jwks_url(settings)
+    if not jwks_url:
         return None
-    jwks_url = f"{base}/auth/v1/.well-known/jwks.json"
+    # Guard against accidental insecure HTTP JWKS endpoints in production
+    if getattr(settings, "environment", "development").lower() == "production" and not jwks_url.startswith("https://"):
+        logger.error("Refusing insecure non-HTTPS JWKS URL in production: %s", jwks_url)
+        return None
+    ttl = max(60, int(getattr(settings, "supabase_jwks_cache_ttl_sec", 3600)))
     client = _JWKS_CACHE.get(jwks_url)
     if client is None:
-        client = PyJWKClient(jwks_url, cache_jwk_set=True, lifespan=3600)
+        client = PyJWKClient(
+            jwks_url,
+            cache_jwk_set=True,
+            lifespan=ttl,
+            timeout=5,
+            headers={"User-Agent": "SafeRouteAI-FastAPI/1.0"},
+        )
         _JWKS_CACHE[jwks_url] = client
     return client
 
 
+def clear_jwks_cache() -> None:
+    """Clear cached PyJWKClient instances (useful for tests or key-rotation tooling)."""
+    _JWKS_CACHE.clear()
+
+
 def is_supabase_auth_configured(settings=None) -> bool:
     s = settings or _effective_settings()
-    return bool(s.supabase_jwt_secret.strip() or s.supabase_url.strip())
+    has_jwks = bool(_get_jwks_url(s))
+    has_legacy_hs256 = bool(s.supabase_jwt_secret.strip())
+    return bool(has_jwks or has_legacy_hs256)
 
 
 def decode_and_verify_supabase_jwt(token: str, settings=None) -> dict[str, Any]:
-    """Verify Supabase access token signature, exp, iss, and aud."""
+    """Verify Supabase access token signature (JWKS-first ES256/RS256), exp, iss, and aud."""
     s = settings or _effective_settings()
     expected_iss = _get_expected_issuer(s)
     expected_aud = (s.supabase_jwt_audience or "authenticated").strip()
+    leeway = max(0, int(getattr(s, "supabase_jwt_leeway_sec", 10)))
+
+    if not expected_iss:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "code": "AUTH_NOT_CONFIGURED",
+                "message": "SUPABASE_URL or SUPABASE_JWT_ISSUER must be set to validate token issuer.",
+            },
+        )
 
     try:
         header = jwt.get_unverified_header(token)
@@ -87,7 +128,9 @@ def decode_and_verify_supabase_jwt(token: str, settings=None) -> dict[str, Any]:
         )
 
     decode_kwargs: dict[str, Any] = {
+        "issuer": expected_iss,
         "audience": expected_aud,
+        "leeway": leeway,
         "options": {
             "require": ["exp", "sub", "aud", "iss"],
             "verify_signature": True,
@@ -96,33 +139,57 @@ def decode_and_verify_supabase_jwt(token: str, settings=None) -> dict[str, Any]:
             "verify_iss": True,
         },
     }
-    if expected_iss:
-        decode_kwargs["issuer"] = expected_iss
 
     try:
-        if alg == "HS256":
-            secret = s.supabase_jwt_secret.strip()
-            if not secret:
-                raise HTTPException(
-                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail={
-                        "code": "AUTH_NOT_CONFIGURED",
-                        "message": "SUPABASE_JWT_SECRET is not configured for HS256 token verification.",
-                    },
-                )
-            claims = jwt.decode(token, secret, algorithms=["HS256"], **decode_kwargs)
-        elif alg in ("RS256", "ES256"):
+        if alg in ASYMMETRIC_ALGS:
             jwks = _get_jwks_client(s)
             if jwks is None:
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                     detail={
                         "code": "AUTH_NOT_CONFIGURED",
-                        "message": "SUPABASE_URL is required for asymmetric JWKS token verification.",
+                        "message": "SUPABASE_URL or SUPABASE_JWKS_URL is required for JWKS verification.",
                     },
                 )
-            signing_key = jwks.get_signing_key_from_jwt(token)
+            kid = header.get("kid")
+            if not kid:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail={"code": "MISSING_KEY_ID", "message": "Asymmetric JWT missing key id (kid) header."},
+                )
+            try:
+                signing_key = jwks.get_signing_key_from_jwt(token)
+            except PyJWKClientConnectionError as exc:
+                logger.warning("Failed to fetch Supabase JWKS endpoint: %s", type(exc).__name__)
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail={
+                        "code": "JWKS_UNAVAILABLE",
+                        "message": "Authentication signing keys are temporarily unavailable. Please retry.",
+                    },
+                ) from exc
+            except PyJWKClientError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail={"code": "UNKNOWN_KEY_ID", "message": "Token signing key (kid) is not recognized."},
+                ) from exc
+
+            # Pin strictly to the verified asymmetric algorithm (never mix HS256 into algorithms list).
             claims = jwt.decode(token, signing_key.key, algorithms=[alg], **decode_kwargs)
+
+        elif alg == "HS256":
+            secret = s.supabase_jwt_secret.strip()
+            if not secret:
+                # Reject downgrade attempts cleanly with 401 when project uses asymmetric JWKS keys.
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail={
+                        "code": "INVALID_TOKEN_ALG",
+                        "message": "Legacy HS256 tokens are not accepted; asymmetric signing key required.",
+                    },
+                )
+            claims = jwt.decode(token, secret, algorithms=["HS256"], **decode_kwargs)
+
         else:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -165,7 +232,9 @@ def _build_actor_from_claims(claims: dict[str, Any], request: Request) -> Authen
     email = claims.get("email")
     user_meta = claims.get("user_metadata") or {}
     email_verified = bool(claims.get("email_confirmed_at") or user_meta.get("email_verified", False))
-    display_name = user_meta.get("display_name") or (email.split("@")[0] if isinstance(email, str) and "@" in email else None)
+    display_name = user_meta.get("display_name") or (
+        email.split("@")[0] if isinstance(email, str) and "@" in email else None
+    )
 
     # Always resolve authoritative role from database — NEVER trust JWT client metadata!
     db = request.app.state.db
@@ -220,7 +289,7 @@ def require_authenticated_user(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={
                 "code": "AUTH_NOT_CONFIGURED",
-                "message": "Supabase Auth is not configured on the server (set SUPABASE_URL / SUPABASE_JWT_SECRET).",
+                "message": "Supabase Auth is not configured on the server (set SUPABASE_URL / SUPABASE_JWKS_URL).",
             },
         )
     token = _extract_bearer(authorization)
