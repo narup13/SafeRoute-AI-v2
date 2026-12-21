@@ -72,10 +72,75 @@ export function fetchReports() {
   return requestJson("/reports");
 }
 
-export function submitHazardReport(payload) {
+export function submitHazardReport(payload, accessToken = null) {
+  const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
   return requestJson("/reports", {
     method: "POST",
+    headers,
     body: JSON.stringify(payload),
+  });
+}
+
+// ---- Authenticated User Profile, Emergency Contacts & Saved Locations ----
+export function fetchMyProfile(accessToken) {
+  return requestJson("/me", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function updateMyProfile(accessToken, payload) {
+  return requestJson("/me", {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchMyReports(accessToken) {
+  return requestJson("/me/reports", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function fetchMyContacts(accessToken) {
+  return requestJson("/me/contacts", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function addMyContact(accessToken, payload) {
+  return requestJson("/me/contacts", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteMyContact(accessToken, contactId) {
+  return requestJson(`/me/contacts/${encodeURIComponent(contactId)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function fetchMyLocations(accessToken) {
+  return requestJson("/me/locations", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
+export function addMyLocation(accessToken, payload) {
+  return requestJson("/me/locations", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteMyLocation(accessToken, locationId) {
+  return requestJson(`/me/locations/${encodeURIComponent(locationId)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
   });
 }
 

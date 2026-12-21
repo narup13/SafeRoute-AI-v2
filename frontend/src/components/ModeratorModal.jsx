@@ -5,20 +5,26 @@ import {
   publishVerifiedSnapshot,
   reviewAdminReport,
 } from "../api/client.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import StatusBanner from "./StatusBanner.jsx";
 
 /**
- * Authenticated Moderator Review Queue (Phase 2).
- * Token is kept only in component state (never persisted in localStorage).
+ * Authenticated Moderator Review Queue (RBAC: moderator | admin).
+ * Primary auth uses the signed-in Supabase session JWT.
+ * Optional break-glass token fallback is provided for local CLI testing only (memory-only).
  */
 export default function ModeratorModal({ onClose, onSnapshotPublished }) {
-  const [token, setToken] = useState("");
+  const { accessToken, isModeratorOrAdmin, role } = useAuth();
+  const [manualToken, setManualToken] = useState("");
   const [statusFilter, setStatusFilter] = useState("pending_review");
+  const [reviewerNote, setReviewerNote] = useState("");
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState(null);
   const [unlocked, setUnlocked] = useState(false);
+
+  const effectiveToken = isModeratorOrAdmin && accessToken ? accessToken : manualToken.trim();
 
   useEffect(() => {
     const onKey = (e) => {
@@ -28,35 +34,44 @@ export default function ModeratorModal({ onClose, onSnapshotPublished }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const loadQueue = async (authToken = token, filter = statusFilter) => {
-    if (!authToken.trim()) {
-      setError("Enter your server MODERATOR_API_KEY token.");
+  const loadQueue = async (authToken = effectiveToken, filter = statusFilter) => {
+    if (!authToken) {
+      setError("Sign in as an Admin/Moderator account (or enter break-glass MODERATOR_API_KEY).");
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      const list = await fetchAdminReports(authToken.trim(), filter);
+      const list = await fetchAdminReports(authToken, filter);
       setReports(Array.isArray(list) ? list : []);
       setUnlocked(true);
     } catch (err) {
-      setError(err.message || "Authentication failed.");
+      setError(err.message || "Authentication or role verification failed.");
       setUnlocked(false);
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    if (isModeratorOrAdmin && accessToken) {
+      loadQueue(accessToken, statusFilter);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isModeratorOrAdmin, accessToken]);
+
   const handleReview = async (reportId, action) => {
     setError(null);
     setMessage(null);
     try {
-      await reviewAdminReport(token.trim(), reportId, {
+      await reviewAdminReport(effectiveToken, reportId, {
         action,
+        reviewer_note: reviewerNote.trim() || undefined,
         expires_days: action === "approve" ? 14 : undefined,
       });
+      setReviewerNote("");
       setMessage(`Report ${reportId} marked as ${action}.`);
-      await loadQueue(token, statusFilter);
+      await loadQueue(effectiveToken, statusFilter);
     } catch (err) {
       setError(err.message || "Could not update report.");
     }
@@ -67,7 +82,7 @@ export default function ModeratorModal({ onClose, onSnapshotPublished }) {
     setMessage(null);
     setLoading(true);
     try {
-      const res = await publishVerifiedSnapshot(token.trim());
+      const res = await publishVerifiedSnapshot(effectiveToken);
       setMessage(res.message);
       if (onSnapshotPublished) onSnapshotPublished(res);
     } catch (err) {
@@ -91,25 +106,27 @@ export default function ModeratorModal({ onClose, onSnapshotPublished }) {
         </div>
 
         <p className="meta-text" style={{ margin: 0 }}>
-          Verify community reports before publishing a new versioned graph snapshot. Token is kept in memory only.
+          Requires <strong>moderator</strong> or <strong>admin</strong> role. Current session role: <strong>{role}</strong>.
         </p>
 
         {error && <StatusBanner tone="danger" message={error} />}
         {message && <StatusBanner tone="info" message={message} />}
 
-        <div style={{ display: "flex", gap: 8 }}>
-          <input
-            type="password"
-            className="input-control"
-            placeholder="Bearer MODERATOR_API_KEY"
-            aria-label="Moderator API token"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-          />
-          <button type="button" className="btn btn-primary" style={{ width: "auto" }} onClick={() => loadQueue()} disabled={loading}>
-            {loading ? "Loading…" : "Load"}
-          </button>
-        </div>
+        {!isModeratorOrAdmin && (
+          <div style={{ display: "flex", gap: 8 }}>
+            <input
+              type="password"
+              className="input-control"
+              placeholder="Break-glass MODERATOR_API_KEY (local dev)"
+              aria-label="Moderator API token"
+              value={manualToken}
+              onChange={(e) => setManualToken(e.target.value)}
+            />
+            <button type="button" className="btn btn-primary" style={{ width: "auto" }} onClick={() => loadQueue()} disabled={loading}>
+              {loading ? "Loading…" : "Load"}
+            </button>
+          </div>
+        )}
 
         {unlocked && (
           <>
@@ -120,7 +137,7 @@ export default function ModeratorModal({ onClose, onSnapshotPublished }) {
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
-                  loadQueue(token, e.target.value);
+                  loadQueue(effectiveToken, e.target.value);
                 }}
               >
                 <option value="pending_review">Pending review</option>
@@ -135,6 +152,16 @@ export default function ModeratorModal({ onClose, onSnapshotPublished }) {
                 Publish verified snapshot
               </button>
             </div>
+
+            <input
+              type="text"
+              className="input-control"
+              placeholder="Optional reviewer note (saved in audit log)…"
+              aria-label="Optional reviewer note"
+              value={reviewerNote}
+              onChange={(e) => setReviewerNote(e.target.value)}
+              maxLength={320}
+            />
 
             {reports.length === 0 ? (
               <div className="meta-text">No reports matching this filter.</div>
@@ -153,6 +180,7 @@ export default function ModeratorModal({ onClose, onSnapshotPublished }) {
                     <div className="meta-text" style={{ marginTop: 2 }}>
                       {r.edge_id ? `Segment ${r.edge_id}` : r.location ? `${r.location.lat}, ${r.location.lon}` : "No edge"}
                       {r.note ? ` · ${r.note}` : ""}
+                      {r.duplicate_of ? ` · Corroborates ${r.duplicate_of}` : ""}
                     </div>
                     {r.status === "pending_review" && (
                       <div style={{ display: "flex", gap: 6, marginTop: 8 }}>

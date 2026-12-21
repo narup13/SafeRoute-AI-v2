@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Compass,
@@ -7,6 +7,7 @@ import {
   HelpCircle,
   Hospital,
   Route as RouteIcon,
+  User,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -32,7 +33,9 @@ import FacilityPanel from "./components/FacilityPanel.jsx";
 import SourceModal from "./components/SourceModal.jsx";
 import ModeratorModal from "./components/ModeratorModal.jsx";
 import PrivacyModal from "./components/PrivacyModal.jsx";
+import AuthModal from "./components/AuthModal.jsx";
 import StatusBanner from "./components/StatusBanner.jsx";
+import { useAuth } from "./context/AuthContext.jsx";
 
 const DEFAULT_ORIGIN = {
   lat: 19.9016,
@@ -58,6 +61,8 @@ const FALLBACK_LANDMARKS = [
 
 export default function App() {
   const { t: tr, i18n } = useTranslation();
+  const { user, accessToken, profile, passwordRecovery } = useAuth();
+  const compareAbortRef = useRef(null);
   const [activeTab, setActiveTab] = useState("plan"); // plan | compare | why | report | support
   const [health, setHealth] = useState(null);
   const [weather, setWeather] = useState(null);
@@ -66,8 +71,7 @@ export default function App() {
   const [cachedTimestamp, setCachedTimestamp] = useState(null);
 
   const lang = i18n.resolvedLanguage || i18n.language || "en";
-  // Plain object facade keeps child components clean and reactive to react-i18next changes.
-  const t = new Proxy({}, { get: (_target, key) => tr(String(key)) });
+  const t = useMemo(() => new Proxy({}, { get: (_target, key) => tr(String(key)) }), [tr]);
 
   const handleLangChange = (code) => {
     i18n.changeLanguage(code);
@@ -93,10 +97,15 @@ export default function App() {
   const [compareResult, setCompareResult] = useState(null);
   const [selectedRouteId, setSelectedRouteId] = useState(null);
 
-  // Source, Moderator & Privacy modals
+  // Source, Moderator, Privacy & Auth modals
   const [showSources, setShowSources] = useState(false);
   const [showModerator, setShowModerator] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+
+  useEffect(() => {
+    if (passwordRecovery) setShowAuth(true);
+  }, [passwordRecovery]);
   const [dataStatus, setDataStatus] = useState(null);
   const [sourcesLoading, setSourcesLoading] = useState(false);
   const [sourcesError, setSourcesError] = useState(null);
@@ -168,6 +177,12 @@ export default function App() {
   }, [activeTab, facilitiesData, facilitiesLoading, loadFacilities, loadReports]);
 
   const handleCompare = useCallback(async () => {
+    if (compareAbortRef.current) {
+      compareAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    compareAbortRef.current = controller;
+
     setCompareLoading(true);
     setCompareError(null);
     setPickMode(null);
@@ -184,7 +199,7 @@ export default function App() {
       if (departureTime) {
         payload.departure_time = new Date(departureTime).toISOString();
       }
-      const res = await compareRoutes(payload);
+      const res = await compareRoutes(payload, controller.signal);
       setCompareResult(res);
       setCachedTimestamp(null);
       saveCachedComparison(res, {
@@ -197,6 +212,7 @@ export default function App() {
       setSelectedRouteId(preferred?.route_id || null);
       setActiveTab("compare");
     } catch (err) {
+      if (err?.name === "AbortError") return;
       if (err.code === "NETWORK_ERROR" || !navigator.onLine) {
         const cached = await loadCachedComparison();
         if (cached?.result) {
@@ -284,6 +300,16 @@ export default function App() {
           <span className={`demo-badge ${isDemo ? "" : "live"}`}>
             {isDemo ? "DEMO" : "OBSERVED"}
           </span>
+          <button
+            type="button"
+            className="pin-chip"
+            style={{ minHeight: 32, padding: "4px 10px", fontSize: 12 }}
+            onClick={() => setShowAuth(true)}
+            aria-label="Open account sign in"
+          >
+            <User size={14} aria-hidden="true" />
+            {user ? profile?.display_name || "Account" : "Sign In"}
+          </button>
         </div>
       </header>
 
@@ -493,7 +519,7 @@ export default function App() {
               pendingReports={pendingReports}
               onPickModeChange={setPickMode}
               onReportLocationChange={setReportLocation}
-              onSubmitReport={submitHazardReport}
+              onSubmitReport={(payload) => submitHazardReport(payload, accessToken)}
               onRefreshReports={loadReports}
             />
           )}
@@ -569,6 +595,16 @@ export default function App() {
       )}
 
       {showPrivacy && <PrivacyModal onClose={() => setShowPrivacy(false)} />}
+
+      {showAuth && (
+        <AuthModal
+          onClose={() => setShowAuth(false)}
+          onSelectSavedLocation={(loc) => {
+            setDestination({ lat: loc.lat, lon: loc.lon, label: loc.label });
+            setActiveTab("plan");
+          }}
+        />
+      )}
     </div>
   );
 }
