@@ -312,8 +312,9 @@ class OpenMeteoForecastService:
 
     @staticmethod
     def _cell_key(lat: float, lon: float) -> tuple[float, float]:
-        # ~0.02 deg (~2.2 km) grid cells avoid redundant calls for nearby segments
-        return (round(float(lat), 2), round(float(lon), 2))
+        # ~0.1 deg (~11 km) matches Open-Meteo's actual global/regional forecast resolution,
+        # preventing dozens of redundant HTTP calls along a single city trip.
+        return (round(float(lat), 1), round(float(lon), 1))
 
     def get_grid(self, lat: float, lon: float, *, force_refresh: bool = False) -> ForecastGrid:
         key = self._cell_key(lat, lon)

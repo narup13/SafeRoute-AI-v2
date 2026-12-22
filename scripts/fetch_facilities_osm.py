@@ -27,6 +27,92 @@ OVERPASS_MIRRORS = (
 USER_AGENT = "SafeRouteAI-NaviSentinels/1.0 (decision-support pilot)"
 
 
+def fetch_facilities_nominatim(
+    min_lat: float,
+    max_lat: float,
+    min_lon: float,
+    max_lon: float,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Fallback fetcher using OpenStreetMap Nominatim when Overpass mirrors return 502/timeouts."""
+    import time as _time
+
+    retrieved_at = datetime.now(timezone.utc).isoformat()
+    viewbox = f"{min_lon},{max_lat},{max_lon},{min_lat}"
+    queries = (
+        ("hospital", "hospital Chhatrapati Sambhajinagar"),
+        ("hospital", "hospital Aurangabad Maharashtra"),
+        ("police", "police station Chhatrapati Sambhajinagar"),
+        ("police", "police station Aurangabad Maharashtra"),
+    )
+    facilities: list[dict[str, Any]] = []
+    seen_names: set[tuple[str, str]] = set()
+
+    for category, q in queries:
+        params = urllib.parse.urlencode(
+            {
+                "q": q,
+                "format": "json",
+                "limit": 15,
+                "bounded": 1,
+                "viewbox": viewbox,
+                "addressdetails": 1,
+            }
+        )
+        url = f"https://nominatim.openstreetmap.org/search?{params}"
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                rows = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            print(f"  Nominatim query '{q}' failed: {exc}")
+            continue
+        for el in rows:
+            name = (el.get("name") or (el.get("display_name") or "").split(",")[0]).strip()
+            if not name:
+                continue
+            lat = float(el["lat"])
+            lon = float(el["lon"])
+            if not (min_lat <= lat <= max_lat and min_lon <= lon <= max_lon):
+                continue
+            dedupe_key = (category, name.lower())
+            if dedupe_key in seen_names:
+                continue
+            seen_names.add(dedupe_key)
+            addr = el.get("address") or {}
+            hint = ", ".join(
+                str(addr[k])
+                for k in ("road", "suburb", "neighbourhood", "city_district")
+                if addr.get(k)
+            ) or "Chhatrapati Sambhajinagar (OSM)"
+            facilities.append(
+                {
+                    "id": f"osm-{el.get('osm_type', 'node')}-{el.get('osm_id', len(facilities))}",
+                    "name": name,
+                    "category": category,
+                    "lat": round(lat, 6),
+                    "lon": round(lon, 6),
+                    "address_hint": hint,
+                    "source_id": "src-osm-nominatim",
+                    "observed_at": retrieved_at,
+                    "is_verified": False,
+                    "note": "Real OSM mapped location via Nominatim; live availability/staffing is not verified.",
+                }
+            )
+        _time.sleep(1.1)
+
+    source_meta = {
+        "id": "src-osm-nominatim",
+        "provider": "OpenStreetMap Nominatim (hospitals & police)",
+        "license": "ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+        "resolution": "Point / building centroid",
+        "retrieved_at": retrieved_at,
+        "reliability": 0.80,
+        "provenance_url": "https://nominatim.openstreetmap.org/",
+        "is_synthetic": False,
+    }
+    return facilities, source_meta
+
+
 def fetch_facilities(
     min_lat: float,
     max_lat: float,
@@ -65,7 +151,17 @@ def fetch_facilities(
             print(f"  Mirror failed ({type(exc).__name__}: {exc}); trying next mirror...")
 
     if payload is None:
-        raise SystemExit(f"All Overpass mirrors failed. Last error: {last_err}")
+        print("All Overpass mirrors unavailable; falling back to OpenStreetMap Nominatim...")
+        facilities, source_meta = fetch_facilities_nominatim(min_lat, max_lat, min_lon, max_lon)
+        if not facilities:
+            raise SystemExit(f"Overpass and Nominatim failed to fetch facilities. Last Overpass error: {last_err}")
+        out_doc = {"source": source_meta, "facilities": facilities}
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(json.dumps(out_doc, indent=2), encoding="utf-8")
+        h_count = sum(1 for f in facilities if f["category"] == "hospital")
+        p_count = sum(1 for f in facilities if f["category"] == "police")
+        print(f"Saved {output_path} via Nominatim ({h_count} hospitals, {p_count} police stations).")
+        return
 
     retrieved_at = datetime.now(timezone.utc).isoformat()
     facilities: list[dict[str, Any]] = []
