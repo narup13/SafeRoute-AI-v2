@@ -303,14 +303,15 @@ def require_authenticated_user(
 
 
 def require_roles(*allowed_roles: str):
-    """Dependency enforcing DB-backed RBAC (with optional break-glass MODERATOR_API_KEY)."""
+    """Dependency enforcing DB-backed RBAC (break-glass key DISABLED by default)."""
 
     def _checker(
         request: Request,
         authorization: str | None = Header(default=None),
     ) -> AuthenticatedActor:
         s = _effective_settings()
-        break_glass = s.moderator_api_key.strip()
+        break_glass_enabled = bool(getattr(s, "enable_break_glass_key", False))
+        break_glass = s.moderator_api_key.strip() if break_glass_enabled else ""
         supa_ready = is_supabase_auth_configured(s)
 
         if not supa_ready and not break_glass:
@@ -318,7 +319,7 @@ def require_roles(*allowed_roles: str):
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail={
                     "code": "MODERATOR_AUTH_NOT_CONFIGURED",
-                    "message": "Configure Supabase Auth or MODERATOR_API_KEY to enable moderator endpoints.",
+                    "message": "Configure Supabase Auth to enable moderator endpoints (break-glass key is disabled).",
                 },
             )
 
@@ -329,9 +330,14 @@ def require_roles(*allowed_roles: str):
                 detail={"code": "UNAUTHORIZED", "message": "Missing Bearer authentication token."},
             )
 
-        # Emergency break-glass static key (constant-time comparison)
+        # Emergency break-glass static key — ONLY honored when ENABLE_BREAK_GLASS_KEY=true
         if break_glass and secrets.compare_digest(token, break_glass):
             if "moderator" in allowed_roles or "admin" in allowed_roles:
+                logger.warning(
+                    "SECURITY AUDIT: Break-glass MODERATOR_API_KEY used for %s %s",
+                    request.method,
+                    request.url.path,
+                )
                 return AuthenticatedActor(
                     user_id="break-glass-admin",
                     role="admin",

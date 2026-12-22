@@ -33,6 +33,7 @@ def test_moderation_lifecycle_and_snapshot_publish(monkeypatch, tmp_path: Path):
         sqlite_path=tmp_path / "p2_mod.sqlite",
         database_url="",
         enable_live_weather=False,
+        enable_break_glass_key=True,
         moderator_api_key=test_token,
         supabase_url="",
         supabase_jwt_secret="",

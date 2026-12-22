@@ -84,7 +84,11 @@ async def lifespan(app: FastAPI):
         max_lon=settings.pilot_max_lon,
         enabled=settings.enable_external_geocoding,
     )
-    app.state.db = create_database(settings.sqlite_path, settings.database_url)
+    app.state.db = create_database(
+        settings.sqlite_path,
+        settings.database_url,
+        auto_run_migrations=settings.auto_run_migrations,
+    )
     app.state.snapshot_path = settings.snapshot_path
     app.state.active_snapshot_path = settings.snapshot_path
     try:

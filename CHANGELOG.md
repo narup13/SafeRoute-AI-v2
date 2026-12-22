@@ -1,5 +1,18 @@
 # Changelog — SafeRoute AI
 
+## [2.0.0-phase1] — 2026-12-22 (`feature/v2-evidence-aware-routing`)
+### Added
+- Root `.env` loading via `python-dotenv` (`override=False`) in `backend/app/config.py`; added explicit `python-dotenv>=1.0.0`.
+- Supabase vs. generic PostgreSQL dialect guard (`to_regclass('auth.users')`) and `AUTO_RUN_MIGRATIONS` flag in `backend/app/data/db.py` (no silent fallback to SQLite/mock).
+- Preservation of all 12 OSM attributes (`highway`, `surface`, `smoothness`, `lit`, `maxspeed`, `lanes`, `sidewalk`, `incline`, `access`, `oneway`, `bridge`, `tunnel`) in `loader.py` and `scripts/prepare_graph.py` (missing stays `None`).
+- `backend/app/services/turnstile.py` with SHA-256 single-use replay cache, expired/invalid handling, and production rejection of official Cloudflare test keys.
+- `frontend/src/components/TurnstileWidget.jsx` wired into `ReportForm.jsx` and Supabase Auth (`AuthContext.jsx` / `AuthModal.jsx`).
+- Automated test suite `backend/tests/test_v2_phase1.py` (40/40 pytest passing).
+- Phase 1 reports: `PHASE_1_IMPLEMENTATION_REPORT.md`, `PHASE_1_TEST_RESULTS.md`, `PHASE_1_SECURITY_REPORT.md`, `PHASE_1_CHANGED_FILES.md`.
+
+### Security
+- Disabled emergency break-glass `MODERATOR_API_KEY` by default (`ENABLE_BREAK_GLASS_KEY=false`), logged `SECURITY AUDIT` warnings on use, and collapsed manual key UI behind an explicit toggle.
+
 ## [1.1.0-rc1] — 2026-12-22 (`feat/supabase-auth-p0-fixes`)
 ### Added
 - **Supabase Auth integration** (registration, login, logout, email verification status, forgot/reset password, session persistence) via `@supabase/supabase-js` and `AuthContext.jsx` / `AuthModal.jsx`.

@@ -487,27 +487,52 @@ class PostgresPostGISDatabase:
 
     backend = "postgres_postgis"
 
-    def __init__(self, database_url: str) -> None:
+    def __init__(self, database_url: str, *, auto_run_migrations: bool = True) -> None:
         import psycopg
         from psycopg.rows import dict_row
 
         self._psycopg = psycopg
         self._dict_row = dict_row
         self.database_url = database_url
-        self._init_schema()
+        self.dialect = "postgres"
+        self.has_supabase_auth_schema = False
+        self._inspect_and_init_schema(auto_run_migrations=auto_run_migrations)
 
     def _connect(self):
         return self._psycopg.connect(self.database_url, row_factory=self._dict_row)
 
-    def _init_schema(self) -> None:
+    def _inspect_and_init_schema(self, *, auto_run_migrations: bool = True) -> None:
+        """Inspect Postgres dialect & Supabase auth schema; never silently fall back to mock data."""
         mig_dir = Path(__file__).resolve().parents[2] / "migrations"
         with self._connect() as conn:
-            for name in ("001_postgis_hazard_reports.sql", "002_users_and_roles.sql"):
-                path = mig_dir / name
-                if path.exists():
-                    conn.execute(path.read_text(encoding="utf-8"))
+            row = conn.execute(
+                "SELECT (to_regclass('auth.users') IS NOT NULL) AS has_auth_users"
+            ).fetchone()
+            self.has_supabase_auth_schema = bool(row and row.get("has_auth_users"))
+            self.dialect = "supabase_postgres" if self.has_supabase_auth_schema else "generic_postgres"
+
+            if not auto_run_migrations:
+                logger.info(
+                    "Connected to %s (AUTO_RUN_MIGRATIONS=false; skipping schema bootstrap).",
+                    self.dialect,
+                )
+                return
+
+            p001 = mig_dir / "001_postgis_hazard_reports.sql"
+            if p001.exists():
+                conn.execute(p001.read_text(encoding="utf-8"))
+
+            if self.has_supabase_auth_schema:
+                p002 = mig_dir / "002_users_and_roles.sql"
+                if p002.exists():
+                    conn.execute(p002.read_text(encoding="utf-8"))
+                logger.info("Connected to Supabase PostgreSQL + PostGIS; migrations 001 & 002 verified.")
+            else:
+                logger.warning(
+                    "Connected to generic PostgreSQL (no auth.users schema detected). "
+                    "Applied 001_postgis_hazard_reports.sql only; skipped Supabase-specific 002_users_and_roles.sql."
+                )
             conn.commit()
-        logger.info("Connected to PostgreSQL + PostGIS and verified migrations 001 & 002.")
 
     def _serialize_row(self, row: dict[str, Any]) -> dict[str, Any]:
         out = dict(row)
@@ -882,9 +907,18 @@ class PostgresPostGISDatabase:
             return [self._serialize_row(r) for r in rows]
 
 
-def create_database(sqlite_path: Path, database_url: str = "") -> SQLiteDatabase | PostgresPostGISDatabase:
+def create_database(
+    sqlite_path: Path,
+    database_url: str = "",
+    *,
+    auto_run_migrations: bool = True,
+) -> SQLiteDatabase | PostgresPostGISDatabase:
     if database_url.strip():
-        return PostgresPostGISDatabase(database_url.strip())
+        # Do NOT catch & silently fall back to SQLite/mock when DATABASE_URL is configured!
+        return PostgresPostGISDatabase(
+            database_url.strip(),
+            auto_run_migrations=auto_run_migrations,
+        )
     return SQLiteDatabase(sqlite_path)
 
 

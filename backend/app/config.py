@@ -6,9 +6,17 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 ROOT_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_ENV_PATH = ROOT_DIR / ".env"
 DEFAULT_SNAPSHOT_PATH = ROOT_DIR / "data" / "fixtures" / "demo_graph_snapshot.json"
 DEFAULT_DB_PATH = ROOT_DIR / "data" / "runtime" / "saferoute.sqlite"
+
+# Load root .env reliably regardless of current working directory.
+# override=False guarantees deployment/container/OS environment variables ALWAYS take precedence.
+if DEFAULT_ENV_PATH.exists():
+    load_dotenv(dotenv_path=DEFAULT_ENV_PATH, override=False)
 
 
 def _parse_csv(value: str, default: list[str]) -> list[str]:
@@ -32,7 +40,13 @@ class Settings:
     )
     # Optional Supabase / Neon PostgreSQL + PostGIS connection URL (overrides SQLite when set)
     database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", ""))
-    # Fail-closed break-glass Bearer token for local/admin CLI (/api/v1/admin/*)
+    auto_run_migrations: bool = field(
+        default_factory=lambda: os.getenv("AUTO_RUN_MIGRATIONS", "true").lower() in ("1", "true", "yes")
+    )
+    # Break-glass Bearer token for emergency admin access — DISABLED by default for security!
+    enable_break_glass_key: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_BREAK_GLASS_KEY", "false").lower() in ("1", "true", "yes")
+    )
     moderator_api_key: str = field(default_factory=lambda: os.getenv("MODERATOR_API_KEY", ""))
     # Supabase Auth JWT verification settings (server-side only; NEVER put service_role key in frontend)
     supabase_url: str = field(default_factory=lambda: os.getenv("SUPABASE_URL", ""))

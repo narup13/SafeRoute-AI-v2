@@ -206,6 +206,13 @@ def build_osm_snapshot(
         lit_tag = _first_str(data.get("lit"))
         surface_tag = _first_str(data.get("surface"))
         smoothness_tag = _first_str(data.get("smoothness"))
+        lanes_tag = _first_str(data.get("lanes"))
+        sidewalk_tag = _first_str(data.get("sidewalk"))
+        incline_tag = _first_str(data.get("incline"))
+        access_tag = _first_str(data.get("access"))
+        bridge_tag = _first_str(data.get("bridge"))
+        tunnel_tag = _first_str(data.get("tunnel"))
+        maxspeed_raw = _first_str(data.get("maxspeed"))
 
         edges.append(
             {
@@ -223,9 +230,18 @@ def build_osm_snapshot(
                 "oneway": oneway,
                 "maxspeed_kmh": maxspeed_kmh,
                 "osm_tags": {
-                    "lit": lit_tag,
+                    "highway": highway,
                     "surface": surface_tag,
                     "smoothness": smoothness_tag,
+                    "lit": lit_tag,
+                    "maxspeed": maxspeed_raw,
+                    "lanes": lanes_tag,
+                    "sidewalk": sidewalk_tag,
+                    "incline": incline_tag,
+                    "access": access_tag,
+                    "oneway": oneway,
+                    "bridge": bridge_tag,
+                    "tunnel": tunnel_tag,
                 },
                 "geometry": geom,
             }

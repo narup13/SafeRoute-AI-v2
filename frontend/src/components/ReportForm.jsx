@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, ClipboardCheck, Crosshair, MapPin, Send } from "lucide-react";
 import StatusBanner from "./StatusBanner.jsx";
+import TurnstileWidget, { isTurnstileConfigured } from "./TurnstileWidget.jsx";
 
 const HAZARD_TYPES = [
   { value: "pothole", label: "Pothole" },
@@ -47,6 +48,8 @@ export default function ReportForm({
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [err, setErr] = useState(null);
+  const [turnstileToken, setTurnstileToken] = useState(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   useEffect(() => {
     if (selectedEdgeIds.length > 0 && (!edgeId || !selectedEdgeIds.includes(edgeId))) {
@@ -93,9 +96,12 @@ export default function ReportForm({
           edge_id: edgeId || null,
           location: reportLocation || null,
           note: note.trim() || null,
+          cf_turnstile_token: turnstileToken || undefined,
         });
         setFeedback(resp);
         setNote("");
+        setTurnstileToken(null);
+        setTurnstileResetKey((k) => k + 1);
       } else {
         // Campus Field Audit submits observed lighting and/or surface items to the same moderation queue.
         const selectedCorridor =
@@ -110,9 +116,12 @@ export default function ReportForm({
               edge_id: edgeId || null,
               location: loc,
               note: `[AUDIT:${selectedCorridor.label}] lighting=${lightingCond}${note.trim() ? ` | ${note.trim()}` : ""}`,
+              cf_turnstile_token: turnstileToken || undefined,
             })
           );
         }
+        // Single-use Turnstile token: only attach to first request in a multi-item audit submission
+        // and reset the widget cleanly afterward so no spent token is ever redeemed twice.
         if (surfaceCond === "potholes" || surfaceCond === "severe_damage") {
           created.push(
             await onSubmitReport({
@@ -120,6 +129,7 @@ export default function ReportForm({
               edge_id: edgeId || null,
               location: loc,
               note: `[AUDIT:${selectedCorridor.label}] surface=${surfaceCond}${note.trim() ? ` | ${note.trim()}` : ""}`,
+              cf_turnstile_token: created.length === 0 ? turnstileToken || undefined : undefined,
             })
           );
         }
@@ -130,9 +140,12 @@ export default function ReportForm({
               edge_id: edgeId || null,
               location: loc,
               note: `[AUDIT:${selectedCorridor.label}] lighting=${lightingCond}, surface=${surfaceCond}${note.trim() ? ` | ${note.trim()}` : ""}`,
+              cf_turnstile_token: turnstileToken || undefined,
             })
           );
         }
+        setTurnstileToken(null);
+        setTurnstileResetKey((k) => k + 1);
         setFeedback({
           id: created.map((c) => c.id).join(", "),
           status: "pending_review",
@@ -352,7 +365,13 @@ export default function ReportForm({
         />
       </div>
 
-      <button type="submit" className="btn btn-primary" disabled={submitting}>
+      <TurnstileWidget
+        onVerify={setTurnstileToken}
+        onExpire={() => setTurnstileToken(null)}
+        resetKey={turnstileResetKey}
+      />
+
+      <button type="submit" className="btn btn-primary" disabled={submitting || (isTurnstileConfigured && !turnstileToken)}>
         <Send size={17} aria-hidden="true" />
         {submitting ? "Submitting…" : t?.submitReview || "Submit for review"}
       </button>

@@ -63,7 +63,7 @@ export function AuthProvider({ children }) {
     };
   }, [loadProfile]);
 
-  const signUp = async ({ email, password, displayName }) => {
+  const signUp = async ({ email, password, displayName, captchaToken }) => {
     if (!supabase) throw new Error("Supabase Auth is not configured yet.");
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -71,15 +71,20 @@ export function AuthProvider({ children }) {
       options: {
         data: { display_name: displayName || email.split("@")[0] },
         emailRedirectTo: window.location.origin,
+        ...(captchaToken ? { captchaToken } : {}),
       },
     });
     if (error) throw error;
     return data;
   };
 
-  const signIn = async ({ email, password }) => {
+  const signIn = async ({ email, password, captchaToken }) => {
     if (!supabase) throw new Error("Supabase Auth is not configured yet.");
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: captchaToken ? { captchaToken } : undefined,
+    });
     if (error) throw error;
     return data;
   };
@@ -91,10 +96,11 @@ export function AuthProvider({ children }) {
     setProfile(null);
   };
 
-  const sendPasswordReset = async (email) => {
+  const sendPasswordReset = async (email, captchaToken) => {
     if (!supabase) throw new Error("Supabase Auth is not configured yet.");
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin,
+      ...(captchaToken ? { captchaToken } : {}),
     });
     if (error) throw error;
   };

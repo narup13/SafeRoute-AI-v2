@@ -84,4 +84,6 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step instructions to de
 - [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md) — Plain-language privacy policy.
 - [docs/LAUNCH_GATE_CHECKLIST.md](docs/LAUNCH_GATE_CHECKLIST.md) — PRD §7 usability, accessibility & legal gate.
 - [PROJECT_AUDIT.md](PROJECT_AUDIT.md) — Read-only pre-remediation technical audit.
+- [docs/V2_BASELINE_AUDIT.md](docs/V2_BASELINE_AUDIT.md) & [docs/V2_IMPLEMENTATION_PLAN.md](docs/V2_IMPLEMENTATION_PLAN.md) — SafeRoute AI v2.0 planning docs.
+- [docs/PHASE_1_IMPLEMENTATION_REPORT.md](docs/PHASE_1_IMPLEMENTATION_REPORT.md) — v2.0 Phase 1 foundation report, [tests](docs/PHASE_1_TEST_RESULTS.md), [security](docs/PHASE_1_SECURITY_REPORT.md), and [changed files](docs/PHASE_1_CHANGED_FILES.md).
 - [LICENSE](LICENSE) — MIT License.

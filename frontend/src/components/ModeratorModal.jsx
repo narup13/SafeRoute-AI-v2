@@ -16,6 +16,7 @@ import StatusBanner from "./StatusBanner.jsx";
 export default function ModeratorModal({ onClose, onSnapshotPublished }) {
   const { accessToken, isModeratorOrAdmin, role } = useAuth();
   const [manualToken, setManualToken] = useState("");
+  const [showBreakGlass, setShowBreakGlass] = useState(false);
   const [statusFilter, setStatusFilter] = useState("pending_review");
   const [reviewerNote, setReviewerNote] = useState("");
   const [reports, setReports] = useState([]);
@@ -113,18 +114,33 @@ export default function ModeratorModal({ onClose, onSnapshotPublished }) {
         {message && <StatusBanner tone="info" message={message} />}
 
         {!isModeratorOrAdmin && (
-          <div style={{ display: "flex", gap: 8 }}>
-            <input
-              type="password"
-              className="input-control"
-              placeholder="Break-glass MODERATOR_API_KEY (local dev)"
-              aria-label="Moderator API token"
-              value={manualToken}
-              onChange={(e) => setManualToken(e.target.value)}
-            />
-            <button type="button" className="btn btn-primary" style={{ width: "auto" }} onClick={() => loadQueue()} disabled={loading}>
-              {loading ? "Loading…" : "Load"}
+          <div className="form-stack" style={{ gap: 8 }}>
+            <div className="meta-text">
+              Sign in with an authorized <strong>admin</strong> or <strong>moderator</strong> account to review reports.
+            </div>
+            <button
+              type="button"
+              className="pin-chip"
+              style={{ alignSelf: "flex-start" }}
+              onClick={() => setShowBreakGlass((v) => !v)}
+            >
+              {showBreakGlass ? "Hide emergency access" : "Emergency access (if enabled)"}
             </button>
+            {showBreakGlass && (
+              <div style={{ display: "flex", gap: 8 }}>
+                <input
+                  type="password"
+                  className="input-control"
+                  placeholder="Emergency MODERATOR_API_KEY"
+                  aria-label="Moderator API token"
+                  value={manualToken}
+                  onChange={(e) => setManualToken(e.target.value)}
+                />
+                <button type="button" className="btn btn-primary" style={{ width: "auto" }} onClick={() => loadQueue()} disabled={loading}>
+                  {loading ? "Loading…" : "Load"}
+                </button>
+              </div>
+            )}
           </div>
         )}
 

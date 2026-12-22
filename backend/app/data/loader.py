@@ -27,6 +27,37 @@ class LoadedSnapshot:
     edge_lookup: dict[str, dict[str, Any]]
 
 
+PRESERVED_OSM_TAGS: tuple[str, ...] = (
+    "highway",
+    "surface",
+    "smoothness",
+    "lit",
+    "maxspeed",
+    "lanes",
+    "sidewalk",
+    "incline",
+    "access",
+    "oneway",
+    "bridge",
+    "tunnel",
+)
+
+
+def _extract_osm_tags(edge: dict[str, Any]) -> dict[str, Any]:
+    """Preserve relevant OSM attributes verbatim; missing tags stay None (never fabricated)."""
+    raw_tags = edge.get("osm_tags")
+    tags_src = raw_tags if isinstance(raw_tags, dict) else {}
+    preserved: dict[str, Any] = {}
+    for tag in PRESERVED_OSM_TAGS:
+        if tag in tags_src:
+            preserved[tag] = tags_src[tag]
+        elif tag in edge:
+            preserved[tag] = edge[tag]
+        else:
+            preserved[tag] = None
+    return preserved
+
+
 def load_snapshot(snapshot_path: Path, facilities_override_path: Path | None = None) -> LoadedSnapshot:
     if not snapshot_path.exists():
         raise FileNotFoundError(f"Graph snapshot not found at {snapshot_path}")
@@ -47,6 +78,7 @@ def load_snapshot(snapshot_path: Path, facilities_override_path: Path | None = N
         u = str(edge["u"])
         v = str(edge["v"])
         key = int(edge.get("key", 0))
+        osm_tags = _extract_osm_tags(edge)
         attrs = {
             "edge_id": str(edge["edge_id"]),
             "name": edge.get("name", str(edge["edge_id"])),
@@ -56,6 +88,10 @@ def load_snapshot(snapshot_path: Path, facilities_override_path: Path | None = N
             "access": list(edge.get("access", ["drive"])),
             "is_closed": bool(edge.get("is_closed", False)),
             "geometry": edge.get("geometry"),
+            "highway": osm_tags["highway"],
+            "oneway": osm_tags["oneway"],
+            "maxspeed_kmh": edge.get("maxspeed_kmh"),
+            "osm_tags": osm_tags,
             "u": u,
             "v": v,
             "edge_key": key,

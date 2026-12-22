@@ -12,17 +12,15 @@ import logging
 import uuid
 from datetime import datetime, timedelta, timezone
 
-import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.auth import AuthenticatedActor, get_optional_user
 from app.config import settings
 from app.schemas.contracts import Coordinate, HazardReportRequest, HazardReportResponse
+from app.services.turnstile import verify_turnstile_token
 
 logger = logging.getLogger("saferoute.reports")
 router = APIRouter(tags=["reports"])
-
-TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 
 # Realistic default expiry window (hours) per hazard type so temporary floods expire fast.
 HAZARD_DEFAULT_TTL_HOURS: dict[str, int] = {
@@ -36,42 +34,12 @@ HAZARD_DEFAULT_TTL_HOURS: dict[str, int] = {
 
 
 def _verify_turnstile_if_enabled(token: str | None, remote_ip: str) -> None:
-    secret = settings.turnstile_secret_key.strip()
-    if not secret:
-        return
-    if not token:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": "BOT_CHECK_REQUIRED",
-                "message": "Complete the anti-bot verification before submitting a hazard report.",
-            },
-        )
-    try:
-        with httpx.Client(timeout=4.0) as client:
-            resp = client.post(
-                TURNSTILE_VERIFY_URL,
-                data={"secret": secret, "response": token, "remoteip": remote_ip},
-            )
-            resp.raise_for_status()
-            ok = bool(resp.json().get("success", False))
-    except Exception as exc:
-        logger.warning("Turnstile verification request failed: %s", exc)
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail={
-                "code": "BOT_CHECK_UNAVAILABLE",
-                "message": "Could not verify anti-bot check. Please retry shortly.",
-            },
-        ) from exc
-    if not ok:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": "BOT_CHECK_FAILED",
-                "message": "Anti-bot verification failed. Please refresh and try again.",
-            },
-        )
+    verify_turnstile_token(
+        token,
+        remote_ip,
+        secret_key=settings.turnstile_secret_key,
+        environment=getattr(settings, "environment", "development"),
+    )
 
 
 @router.post("/reports", response_model=HazardReportResponse, status_code=status.HTTP_202_ACCEPTED)

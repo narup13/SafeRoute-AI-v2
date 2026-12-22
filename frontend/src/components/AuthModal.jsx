@@ -12,6 +12,7 @@ import {
 } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import StatusBanner from "./StatusBanner.jsx";
+import TurnstileWidget, { isTurnstileConfigured } from "./TurnstileWidget.jsx";
 
 /**
  * Supabase Auth Modal: Sign In, Register, Email Verification hint, Forgot/Reset Password,
@@ -41,6 +42,8 @@ export default function AuthModal({ onClose, onSelectSavedLocation }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   // Account data
   const [contacts, setContacts] = useState([]);
@@ -84,13 +87,18 @@ export default function AuthModal({ onClose, onSelectSavedLocation }) {
     setBusy(true);
     try {
       if (mode === "signin") {
-        await signIn({ email: email.trim(), password });
+        await signIn({ email: email.trim(), password, captchaToken: captchaToken || undefined });
         setNotice("Signed in successfully.");
       } else if (mode === "signup") {
-        await signUp({ email: email.trim(), password, displayName: displayName.trim() });
+        await signUp({
+          email: email.trim(),
+          password,
+          displayName: displayName.trim(),
+          captchaToken: captchaToken || undefined,
+        });
         setNotice("Account created! Check your email to verify your address before signing in.");
       } else if (mode === "forgot") {
-        await sendPasswordReset(email.trim());
+        await sendPasswordReset(email.trim(), captchaToken || undefined);
         setNotice("Password reset link sent if an account exists for that email.");
       } else if (mode === "update_password") {
         await updatePassword(password);
@@ -101,6 +109,8 @@ export default function AuthModal({ onClose, onSelectSavedLocation }) {
     } catch (err) {
       setError(err.message || "Authentication failed.");
     } finally {
+      setCaptchaToken(null);
+      setCaptchaResetKey((k) => k + 1);
       setBusy(false);
     }
   };
@@ -209,7 +219,19 @@ export default function AuthModal({ onClose, onSelectSavedLocation }) {
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary" disabled={busy}>
+            {mode !== "update_password" && (
+              <TurnstileWidget
+                onVerify={setCaptchaToken}
+                onExpire={() => setCaptchaToken(null)}
+                resetKey={captchaResetKey}
+              />
+            )}
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={busy || (mode !== "update_password" && isTurnstileConfigured && !captchaToken)}
+            >
               {busy
                 ? "Please wait…"
                 : mode === "signin"
