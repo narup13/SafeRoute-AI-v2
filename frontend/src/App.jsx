@@ -32,6 +32,7 @@ import EvidencePanel from "./components/EvidencePanel.jsx";
 import ReportForm from "./components/ReportForm.jsx";
 import FacilityPanel from "./components/FacilityPanel.jsx";
 import SourceModal from "./components/SourceModal.jsx";
+import ArrivalRiskPanel from "./components/ArrivalRiskPanel.jsx";
 import ModeratorModal from "./components/ModeratorModal.jsx";
 import PrivacyModal from "./components/PrivacyModal.jsx";
 import AuthModal from "./components/AuthModal.jsx";
@@ -536,12 +537,18 @@ export default function App() {
                   </div>
                 )}
 
-              {compareResult.warnings.length > 0 && (
+              {Array.isArray(compareResult.warnings) && compareResult.warnings.length > 0 && (
                 <div className="meta-text" style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
                   <AlertTriangle size={15} style={{ color: "#9A5B13", flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
                   <span>{compareResult.warnings[0]}</span>
                 </div>
               )}
+
+              <ArrivalRiskPanel
+                origin={origin}
+                destination={destination}
+                travelMode={travelMode}
+              />
 
               <button
                 type="button"

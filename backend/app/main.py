@@ -14,7 +14,8 @@ from app.config import settings
 from app.data.db import create_database
 from app.data.loader import load_snapshot
 from app.risk.carre import load_calibrated_weights
-from app.routers import admin, data, evidence_v2, facilities, hazards_v2, health, live, me, reports, routes, routes_v2
+from app.routers import admin, arrival_v2, data, evidence_v2, facilities, hazards_v2, health, live, me, reports, routes, routes_v2
+from app.services.arrival_risk import OpenMeteoForecastService
 from app.services.hazard_trust import SQLiteHazardTrustStore
 from app.services.geocode_service import GeocodeService
 from app.services.rate_limit import create_rate_limiter
@@ -75,6 +76,10 @@ async def lifespan(app: FastAPI):
     app.state.weather_service = WeatherService(
         lat=center_lat,
         lon=center_lon,
+        ttl_sec=settings.weather_cache_ttl_sec,
+        enabled=settings.enable_live_weather,
+    )
+    app.state.forecast_service = OpenMeteoForecastService(
         ttl_sec=settings.weather_cache_ttl_sec,
         enabled=settings.enable_live_weather,
     )
@@ -203,6 +208,7 @@ def create_app() -> FastAPI:
     app.include_router(evidence_v2.router, prefix="/api")
     app.include_router(routes_v2.router, prefix="/api")
     app.include_router(hazards_v2.router, prefix="/api")
+    app.include_router(arrival_v2.router, prefix="/api")
 
     @app.get("/")
     def root() -> dict[str, str]:

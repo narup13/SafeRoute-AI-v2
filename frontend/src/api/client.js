@@ -353,3 +353,12 @@ export function transitionHazardV2(token, hazardId, targetStatus, reviewerNote =
     }),
   });
 }
+
+// ---- Phase 5: Arrival-Time Weather Risk Assessment (v2 API) ----
+export function compareDeparturesV2(payload, signal) {
+  return requestV2("/arrival/compare-departures", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+  });
+}
