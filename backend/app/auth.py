@@ -92,7 +92,8 @@ def clear_jwks_cache() -> None:
 def is_supabase_auth_configured(settings=None) -> bool:
     s = settings or _effective_settings()
     has_jwks = bool(_get_jwks_url(s))
-    has_legacy_hs256 = bool(s.supabase_jwt_secret.strip())
+    allow_legacy = bool(getattr(s, "allow_legacy_hs256_jwt", False))
+    has_legacy_hs256 = allow_legacy and bool(s.supabase_jwt_secret.strip())
     return bool(has_jwks or has_legacy_hs256)
 
 
@@ -174,18 +175,31 @@ def decode_and_verify_supabase_jwt(token: str, settings=None) -> dict[str, Any]:
                     detail={"code": "UNKNOWN_KEY_ID", "message": "Token signing key (kid) is not recognized."},
                 ) from exc
 
-            # Pin strictly to the verified asymmetric algorithm (never mix HS256 into algorithms list).
-            claims = jwt.decode(token, signing_key.key, algorithms=[alg], **decode_kwargs)
-
-        elif alg == "HS256":
-            secret = s.supabase_jwt_secret.strip()
-            if not secret:
-                # Reject downgrade attempts cleanly with 401 when project uses asymmetric JWKS keys.
+            # Guard against algorithm confusion if the JWK advertises a specific alg
+            jwk_alg = str(getattr(signing_key, "algorithm_name", "") or "").upper()
+            if jwk_alg and jwk_alg != alg:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail={
                         "code": "INVALID_TOKEN_ALG",
-                        "message": "Legacy HS256 tokens are not accepted; asymmetric signing key required.",
+                        "message": "Token algorithm does not match signing key algorithm.",
+                    },
+                )
+
+            # Pin strictly to the verified asymmetric algorithm (never mix HS256 into algorithms list).
+            claims = jwt.decode(token, signing_key.key, algorithms=[alg], **decode_kwargs)
+
+        elif alg == "HS256":
+            allow_legacy = bool(getattr(s, "allow_legacy_hs256_jwt", False))
+            secret = s.supabase_jwt_secret.strip()
+            if not allow_legacy or not secret:
+                # Reject legacy HS256 tokens unless explicitly enabled (default FALSE — prevents trust
+                # in any compromised/leftover legacy JWT secret).
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail={
+                        "code": "INVALID_TOKEN_ALG",
+                        "message": "Legacy HS256 tokens are rejected; asymmetric JWKS signing key required.",
                     },
                 )
             claims = jwt.decode(token, secret, algorithms=["HS256"], **decode_kwargs)

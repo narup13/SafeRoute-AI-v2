@@ -175,7 +175,7 @@ export default function AuthModal({ onClose, onSelectSavedLocation }) {
           <StatusBanner
             tone="amber"
             title="Supabase Auth not configured locally"
-            message="Guest route comparison works normally. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in frontend/.env to enable login, registration, and synced personal data."
+            message="Guest route comparison works normally. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env to enable login, registration, and synced personal data."
           />
         )}
 

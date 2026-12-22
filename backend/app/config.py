@@ -48,19 +48,26 @@ class Settings:
         default_factory=lambda: os.getenv("ENABLE_BREAK_GLASS_KEY", "false").lower() in ("1", "true", "yes")
     )
     moderator_api_key: str = field(default_factory=lambda: os.getenv("MODERATOR_API_KEY", ""))
-    # Supabase Auth JWT verification settings (server-side only; NEVER put service_role key in frontend)
+    # Supabase Auth JWT verification settings (backend-only; NEVER expose secret keys in frontend)
     supabase_url: str = field(default_factory=lambda: os.getenv("SUPABASE_URL", ""))
-    # Modern asymmetric signing keys (ES256 / RS256 via JWKS — recommended default for Supabase)
+    # Modern Supabase API keys (replace legacy anon / service_role keys)
+    supabase_publishable_key: str = field(default_factory=lambda: os.getenv("SUPABASE_PUBLISHABLE_KEY", ""))
+    supabase_secret_key: str = field(default_factory=lambda: os.getenv("SUPABASE_SECRET_KEY", ""))
+    # Modern asymmetric signing keys (ES256 / RS256 via JWKS — MANDATORY default after key rotation)
     supabase_jwks_url: str = field(default_factory=lambda: os.getenv("SUPABASE_JWKS_URL", ""))
     supabase_jwt_issuer: str = field(default_factory=lambda: os.getenv("SUPABASE_JWT_ISSUER", ""))
     supabase_jwt_audience: str = field(default_factory=lambda: os.getenv("SUPABASE_JWT_AUDIENCE", "authenticated"))
     supabase_jwks_cache_ttl_sec: int = field(
-        default_factory=lambda: int(os.getenv("SUPABASE_JWKS_CACHE_TTL_SEC", "3600"))
+        default_factory=lambda: int(os.getenv("SUPABASE_JWKS_CACHE_TTL_SEC", "600"))
     )
     supabase_jwt_leeway_sec: int = field(
         default_factory=lambda: int(os.getenv("SUPABASE_JWT_LEEWAY_SEC", "10"))
     )
-    # Optional legacy HS256 secret (leave empty when using modern Supabase asymmetric JWKS keys!)
+    # Legacy HS256 kill-switch — MUST remain false so any leftover compromised secret is ignored!
+    allow_legacy_hs256_jwt: bool = field(
+        default_factory=lambda: os.getenv("ALLOW_LEGACY_HS256_JWT", "false").lower() in ("1", "true", "yes")
+    )
+    # Deprecated legacy HS256 secret (remove from .env after revocation!)
     supabase_jwt_secret: str = field(default_factory=lambda: os.getenv("SUPABASE_JWT_SECRET", ""))
     published_snapshots_dir: Path = field(
         default_factory=lambda: Path(

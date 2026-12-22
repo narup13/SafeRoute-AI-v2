@@ -137,8 +137,12 @@ class PreparedGraph:
             self.reverse[sv][su].append((sk, data))
 
 
-# Cache PreparedGraph instances keyed by id(graph) + edge count to keep existing callers compatible.
-_PREPARED_CACHE: dict[tuple[int, int, int], PreparedGraph] = {}
+import weakref
+
+# Cache PreparedGraph instances weakly keyed by graph object (prevents id() reuse collisions).
+_PREPARED_CACHE: weakref.WeakKeyDictionary[nx.MultiDiGraph, tuple[int, int, PreparedGraph]] = (
+    weakref.WeakKeyDictionary()
+)
 
 
 def invalidate_prepared_cache() -> None:
@@ -147,14 +151,12 @@ def invalidate_prepared_cache() -> None:
 
 
 def get_prepared_graph(graph: nx.MultiDiGraph) -> PreparedGraph:
-    cache_key = (id(graph), graph.number_of_nodes(), graph.number_of_edges())
-    cached = _PREPARED_CACHE.get(cache_key)
-    if cached is not None:
-        return cached
+    sig = (graph.number_of_nodes(), graph.number_of_edges())
+    cached = _PREPARED_CACHE.get(graph)
+    if cached is not None and cached[0] == sig[0] and cached[1] == sig[1]:
+        return cached[2]
     prep = PreparedGraph(graph)
-    if len(_PREPARED_CACHE) >= 8:
-        _PREPARED_CACHE.clear()
-    _PREPARED_CACHE[cache_key] = prep
+    _PREPARED_CACHE[graph] = (sig[0], sig[1], prep)
     return prep
 
 

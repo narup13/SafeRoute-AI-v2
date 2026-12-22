@@ -182,3 +182,56 @@ def test_jwks_blocks_non_https_in_production(monkeypatch, tmp_path):
         jwks_url="http://insecure.supabase.co/auth/v1/.well-known/jwks.json",
     )
     assert auth_mod._get_jwks_client(cfg.settings) is None
+
+
+def test_leftover_compromised_legacy_secret_rejected_by_default(monkeypatch, tmp_path):
+    """Even if SUPABASE_JWT_SECRET is still set, HS256 MUST be rejected unless explicitly enabled."""
+    auth_mod.clear_jwks_cache()
+    leaked_secret = "compromised-legacy-hs256-secret-value-32bytes"
+    s = cfg.Settings(
+        sqlite_path=tmp_path / "legacy_kill_test.sqlite",
+        database_url="",
+        enable_live_weather=False,
+        supabase_url=SUPA_URL,
+        supabase_jwt_issuer=EXPECTED_ISS,
+        supabase_jwt_audience=EXPECTED_AUD,
+        supabase_jwt_secret=leaked_secret,
+        allow_legacy_hs256_jwt=False,  # secure default
+        moderator_api_key="",
+    )
+    monkeypatch.setattr(cfg, "settings", s)
+    monkeypatch.setattr("app.main.settings", s)
+
+    with TestClient(app) as client:
+        forged_hs = jwt.encode(
+            {
+                "sub": "attacker-using-leaked-secret",
+                "iss": EXPECTED_ISS,
+                "aud": EXPECTED_AUD,
+                "iat": int(time.time()),
+                "exp": int(time.time()) + 3600,
+                "role": "authenticated",
+            },
+            leaked_secret,
+            algorithm="HS256",
+        )
+        r = client.get("/api/v1/me", headers={"Authorization": f"Bearer {forged_hs}"})
+        assert r.status_code == 401
+        assert r.json()["error"]["code"] == "INVALID_TOKEN_ALG"
+
+
+def test_jwk_algorithm_confusion_rejected(monkeypatch, tmp_path):
+    """Token header alg must match JWK advertised algorithm_name when present."""
+    _configure_jwks_only(monkeypatch, tmp_path)
+    ec_priv, ec_pub = _make_ec_keypair()
+
+    class _MismatchedAlgClient:
+        def get_signing_key_from_jwt(self, _token: str):
+            return SimpleNamespace(key=ec_pub, algorithm_name="RS256")
+
+    monkeypatch.setattr(auth_mod, "_get_jwks_client", lambda _s: _MismatchedAlgClient())
+    with TestClient(app) as client:
+        tok = _sign_asym(ec_priv, "ES256", "ec-key-1")
+        r = client.get("/api/v1/me", headers={"Authorization": f"Bearer {tok}"})
+        assert r.status_code == 401
+        assert r.json()["error"]["code"] == "INVALID_TOKEN_ALG"

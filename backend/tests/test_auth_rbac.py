@@ -56,6 +56,7 @@ def _configure_auth(monkeypatch, tmp_path):
         database_url="",
         enable_live_weather=False,
         supabase_url="https://example.supabase.co",
+        allow_legacy_hs256_jwt=True,  # explicit opt-in for isolated legacy HS256 unit test
         supabase_jwt_secret=TEST_SECRET,
         supabase_jwt_issuer=TEST_ISS,
         supabase_jwt_audience=TEST_AUD,

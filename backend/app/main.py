@@ -47,6 +47,20 @@ async def lifespan(app: FastAPI):
     if settings.environment.lower() == "production" and "*" in settings.cors_origins:
         logger.warning("SECURITY WARNING: Wildcard '*' CORS origin is configured in production!")
 
+    # Warn if deprecated legacy HS256 secret is still present or explicitly enabled
+    if settings.supabase_jwt_secret.strip():
+        logger.warning(
+            "SECURITY WARNING: SUPABASE_JWT_SECRET is still set in the environment. "
+            "Remove it immediately after rotating to asymmetric JWKS signing keys "
+            "(ignored because ALLOW_LEGACY_HS256_JWT=%s).",
+            settings.allow_legacy_hs256_jwt,
+        )
+    if settings.allow_legacy_hs256_jwt:
+        logger.warning(
+            "SECURITY WARNING: ALLOW_LEGACY_HS256_JWT=true is enabled! "
+            "Disable this immediately after asymmetric JWKS migration."
+        )
+
     # Optional calibrated ML weights (refuses unvalidated or synthetic artifacts)
     cal_applied, cal_msg = load_calibrated_weights(settings.calibrated_weights_path)
     logger.info("CARRE weights: %s (calibrated=%s)", cal_msg, cal_applied)
