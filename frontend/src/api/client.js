@@ -34,7 +34,12 @@ async function requestJson(path, options = {}) {
 
   if (!response.ok) {
     const apiErr = data?.error || {};
-    const error = new Error(apiErr.message || `Request failed (HTTP ${response.status}).`);
+    const msg =
+      apiErr.message ||
+      (response.status === 500 && !data
+        ? "Backend API server is unreachable (port 8000). Check the backend terminal for startup errors (e.g., DATABASE_URL)."
+        : `Request failed (HTTP ${response.status}).`);
+    const error = new Error(msg);
     error.code = apiErr.code || `HTTP_${response.status}`;
     error.status = response.status;
     error.details = apiErr.details || null;
@@ -91,7 +96,12 @@ export async function planRoutesV2(payload, signal) {
   }
   if (!response.ok) {
     const apiErr = data?.error || {};
-    const error = new Error(apiErr.message || `Request failed (HTTP ${response.status}).`);
+    const msg =
+      apiErr.message ||
+      (response.status === 500 && !data
+        ? "Backend API server is unreachable (port 8000). Check the backend terminal for startup errors (e.g., DATABASE_URL)."
+        : `Request failed (HTTP ${response.status}).`);
+    const error = new Error(msg);
     error.code = apiErr.code || `HTTP_${response.status}`;
     error.status = response.status;
     error.details = apiErr.details || null;
