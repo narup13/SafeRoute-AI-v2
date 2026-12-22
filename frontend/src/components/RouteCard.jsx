@@ -1,11 +1,20 @@
 import React from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from "lucide-react";
+
+const EV_BADGE_MAP = {
+  sufficient: { label: "Sufficient", className: "sufficient", Icon: CheckCircle2 },
+  limited: { label: "Limited", className: "limited", Icon: Info },
+  insufficient_evidence: { label: "Insufficient", className: "insufficient", Icon: ShieldAlert },
+};
 
 /**
  * RouteCard — Screen 02 comparison card showing ETA, distance, exposure, score, and confidence together.
  */
 export default function RouteCard({ route, selected, onSelect }) {
   const isLowerRisk = route.kind === "lower_estimated_risk";
+  const evSummary = route.evidence_summary;
+  const evBadge = evSummary ? EV_BADGE_MAP[evSummary.evidence_status] : null;
+  const BadgeIcon = evBadge ? evBadge.Icon : null;
   const classes = [
     "route-card",
     isLowerRisk ? "lower-risk" : "fastest",
@@ -21,12 +30,17 @@ export default function RouteCard({ route, selected, onSelect }) {
           <span className={`swatch-line ${isLowerRisk ? "lower-risk" : "fastest"}`} aria-hidden="true" />
           {route.label}
         </span>
-        {route.risk_estimate_uncertain && (
+        {evBadge ? (
+          <span className={`ev-status-pill ${evBadge.className}`}>
+            <BadgeIcon size={12} aria-hidden="true" />
+            {evBadge.label}
+          </span>
+        ) : route.risk_estimate_uncertain ? (
           <span className="status-pill unobserved" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
             <AlertTriangle size={12} aria-hidden="true" />
             Uncertain
           </span>
-        )}
+        ) : null}
       </div>
 
       <div className="route-stats">
@@ -38,6 +52,15 @@ export default function RouteCard({ route, selected, onSelect }) {
         Risk proxy {route.score.toFixed(0)}/100 (not safety %) | Conf {route.confidence.toFixed(0)}/100
         {route.overhead_min > 0.05 && ` · +${route.overhead_min.toFixed(1)} min (+${route.overhead_pct.toFixed(0)}%)`}
       </div>
+      {evSummary && (
+        <div className="route-ev-line">
+          Base {Number(evSummary.base_safety_score).toFixed(0)} · EvConf{" "}
+          {Number(evSummary.evidence_confidence_score).toFixed(0)} · Adj{" "}
+          {Number(evSummary.uncertainty_adjusted_score).toFixed(0)}
+          {evSummary.unknown_distance_share > 0 &&
+            ` · ${Math.round(evSummary.unknown_distance_share * 100)}% unknown`}
+        </div>
+      )}
     </button>
   );
 }

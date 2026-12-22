@@ -1,6 +1,7 @@
 import React from "react";
 import { AlertTriangle, Database, ExternalLink } from "lucide-react";
 import { buildGoogleMapsUrl, buildOpenStreetMapUrl } from "../api/client.js";
+import EvidenceConfidenceCard from "./EvidenceConfidenceCard.jsx";
 
 /**
  * Screen 03 — Why this route? (EvidencePanel)
@@ -45,6 +46,8 @@ export default function EvidencePanel({
           {result.snapshot.model_version}
         </div>
       </div>
+
+      <EvidenceConfidenceCard summary={selectedRoute.evidence_summary || result.evidence_summary} />
 
       <div>
         <div className="field-label">{t.factorDiffs}</div>

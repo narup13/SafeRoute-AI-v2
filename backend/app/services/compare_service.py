@@ -6,11 +6,20 @@ from app.config import Settings
 from app.data.loader import LoadedSnapshot
 from app.risk.carre import (
     FACTOR_LABELS,
+    EdgeMetrics,
     FactorEvidence,
     RouteEvaluation,
     evaluate_comparability,
     get_factor_weights,
     is_nighttime,
+)
+from app.risk.evidence_engine import (
+    EvidenceEngineConfig,
+    EvidenceObservation,
+    EvidenceType,
+    RouteEvidenceSummary,
+    evaluate_edge_evidence,
+    evaluate_route_evidence,
 )
 from app.services.weather_service import WeatherSnapshot
 from app.routing.engine import (
@@ -24,9 +33,11 @@ from app.schemas.contracts import (
     Coordinate,
     FactorBreakdown,
     GeoJSONLineString,
+    QualityComponentsSchema,
     ReasonItem,
     RouteCompareRequest,
     RouteCompareResponse,
+    RouteEvidenceSummarySchema,
     RouteResult,
     SegmentSummary,
     SnapshotInfo,
@@ -110,6 +121,86 @@ def _find_hotspot(
     )
 
 
+def _infer_evidence_type(ev: FactorEvidence) -> EvidenceType:
+    if ev.is_synthetic:
+        return "synthetic_fixture"
+    src = (ev.source_id or "").lower()
+    if "open-meteo" in src or "weather" in src:
+        return "regional_weather"
+    if "verified-community" in src or "audit" in src:
+        return "moderator_verified_audit"
+    if "official" in src or "morth" in src or "police" in src:
+        return "official_verified"
+    if "community" in src:
+        return "community_unverified"
+    return "osm_tag"
+
+
+def _compute_route_evidence_summary(
+    candidate: PathCandidate,
+    snapshot: LoadedSnapshot,
+    evidence_map: dict[str, dict[str, FactorEvidence]],
+    *,
+    mode: str = "drive",
+    nighttime: bool = False,
+) -> RouteEvidenceSummary:
+    cfg = EvidenceEngineConfig(factor_weights=dict(get_factor_weights(mode)))
+    edge_items = []
+    for em in candidate.edge_metrics:
+        fmap = evidence_map.get(em.edge_id, {})
+        observations: list[EvidenceObservation] = []
+        for factor, ev in fmap.items():
+            # Strictly keep missing values unobserved — never fabricate 0.0 risk.
+            if ev.value is None:
+                continue
+            val = max(0.0, min(1.0, float(ev.value)))
+            observations.append(
+                EvidenceObservation(
+                    factor=factor,
+                    value=val,
+                    source_id=ev.source_id or f"unknown:{factor}",
+                    evidence_type=_infer_evidence_type(ev),
+                    observed_at=ev.observed_at,
+                    expires_at=ev.expires_at,
+                    is_synthetic=bool(ev.is_synthetic),
+                    is_expired=bool(ev.is_expired),
+                )
+            )
+        edge_assessment = evaluate_edge_evidence(
+            em.edge_id,
+            observations,
+            config=cfg,
+            nighttime=nighttime,
+        )
+        length_m = float(snapshot.edge_lookup.get(em.edge_id, {}).get("length_m", 0.0))
+        edge_items.append((edge_assessment, em.travel_min, length_m))
+    return evaluate_route_evidence(edge_items, config=cfg)
+
+
+def _to_evidence_summary_schema(summary: RouteEvidenceSummary) -> RouteEvidenceSummarySchema:
+    return RouteEvidenceSummarySchema(
+        base_safety_score=summary.base_safety_score,
+        evidence_confidence_score=summary.evidence_confidence_score,
+        uncertainty_adjusted_score=summary.uncertainty_adjusted_score,
+        evidence_status=summary.evidence_status,
+        components=QualityComponentsSchema(
+            coverage=summary.components.coverage,
+            freshness=summary.components.freshness,
+            source_reliability=summary.components.source_reliability,
+            agreement=summary.components.agreement,
+        ),
+        unknown_distance_share=summary.unknown_distance_share,
+        has_synthetic_data=summary.has_synthetic_data,
+        conflict_count=summary.conflict_count,
+        missing_factors=list(summary.missing_factors),
+        stale_factors=list(summary.stale_factors),
+        conflicting_factors=list(summary.conflicting_factors),
+        source_ids=list(summary.source_ids),
+        structured_explanations=list(summary.structured_explanations),
+        disclaimer=summary.disclaimer,
+    )
+
+
 def _to_route_result(
     candidate: PathCandidate,
     snapshot: LoadedSnapshot,
@@ -120,6 +211,7 @@ def _to_route_result(
     eligible: bool,
     uncertain: bool,
     mode: str = "drive",
+    evidence_summary: RouteEvidenceSummarySchema | None = None,
 ) -> RouteResult:
     coords = build_geojson_coordinates(snapshot.graph, candidate.edge_keys)
     overhead_min = candidate.evaluation.travel_min - fastest_min
@@ -142,6 +234,7 @@ def _to_route_result(
         hotspot=_find_hotspot(candidate, snapshot),
         missing_factors=[FACTOR_LABELS[f] for f in candidate.evaluation.overall_missing_factors],
         edge_ids=[e.edge_id for e in candidate.edge_metrics],
+        evidence_summary=evidence_summary,
     )
 
 
@@ -361,15 +454,39 @@ def compare_routes(
     confidence_gap = 0.0
     routes_out: list[RouteResult] = []
 
-    fastest_uncertain = fastest.evaluation.confidence < settings.confidence_min_threshold
+    fastest_ev_schema = _to_evidence_summary_schema(
+        _compute_route_evidence_summary(
+            fastest, snapshot, evidence_map, mode=request.mode, nighttime=night
+        )
+    )
+    alt_ev_schema: RouteEvidenceSummarySchema | None = None
+    if best_alt is not None:
+        alt_ev_schema = _to_evidence_summary_schema(
+            _compute_route_evidence_summary(
+                best_alt, snapshot, evidence_map, mode=request.mode, nighttime=night
+            )
+        )
+
+    fastest_insufficient = fastest_ev_schema.evidence_status == "insufficient_evidence"
+    fastest_uncertain = (
+        fastest.evaluation.confidence < settings.confidence_min_threshold
+        or fastest_insufficient
+    )
     if fastest_uncertain:
         badge_suppressed = True
-        suppression_reason = (
-            f"Evidence confidence ({fastest.evaluation.confidence:.0f}/100) is below the "
-            f"{settings.confidence_min_threshold:.0f}/100 minimum threshold."
-        )
+        if fastest.evaluation.confidence < settings.confidence_min_threshold:
+            suppression_reason = (
+                f"Evidence confidence ({fastest.evaluation.confidence:.0f}/100) is below the "
+                f"{settings.confidence_min_threshold:.0f}/100 minimum threshold."
+            )
+        else:
+            suppression_reason = (
+                f"Insufficient evidence ({fastest_ev_schema.evidence_confidence_score:.0f}/100 confidence, "
+                f"{(1.0 - fastest_ev_schema.components.coverage) * 100:.0f}% missing factor coverage)."
+            )
         warnings.append(suppression_reason)
 
+    primary_ev_schema = fastest_ev_schema
     if best_alt is not None:
         can_rec, comp_ok, reason_txt, conf_gap = evaluate_comparability(
             fastest.evaluation,
@@ -378,11 +495,15 @@ def compare_routes(
             confidence_gap_tolerance=settings.confidence_comparability_gap,
             coverage_gap_tolerance=settings.evidence_coverage_gap_threshold,
         )
+        if fastest_insufficient or (alt_ev_schema and alt_ev_schema.evidence_status == "insufficient_evidence"):
+            can_rec = False
+            reason_txt = reason_txt or "Insufficient evidence to produce a reliable lower-risk recommendation."
         coverage_comparable = comp_ok
         confidence_gap = conf_gap
 
         if can_rec:
             lower_risk_recommended = True
+            primary_ev_schema = alt_ev_schema or fastest_ev_schema
             routes_out.append(
                 _to_route_result(
                     fastest,
@@ -393,6 +514,7 @@ def compare_routes(
                     eligible=True,
                     uncertain=False,
                     mode=request.mode,
+                    evidence_summary=fastest_ev_schema,
                 )
             )
             routes_out.append(
@@ -405,6 +527,7 @@ def compare_routes(
                     eligible=True,
                     uncertain=False,
                     mode=request.mode,
+                    evidence_summary=alt_ev_schema,
                 )
             )
             time_delta = best_alt.evaluation.travel_min - fastest.evaluation.travel_min
@@ -430,6 +553,7 @@ def compare_routes(
                     eligible=True,
                     uncertain=True,
                     mode=request.mode,
+                    evidence_summary=fastest_ev_schema,
                 )
             )
             time_delta = 0.0
@@ -454,6 +578,7 @@ def compare_routes(
                 eligible=True,
                 uncertain=fastest_uncertain,
                 mode=request.mode,
+                evidence_summary=fastest_ev_schema,
             )
         )
         time_delta = 0.0
@@ -502,4 +627,5 @@ def compare_routes(
         reasons=reasons,
         hotspot=hotspot,
         warnings=warnings,
+        evidence_summary=primary_ev_schema,
     )

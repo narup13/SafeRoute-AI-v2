@@ -112,6 +112,30 @@ class SegmentSummary(BaseModel):
     is_hotspot: bool = False
 
 
+class QualityComponentsSchema(BaseModel):
+    coverage: float = Field(..., ge=0.0, le=1.0)
+    freshness: float = Field(..., ge=0.0, le=1.0)
+    source_reliability: float = Field(..., ge=0.0, le=1.0)
+    agreement: float = Field(..., ge=0.0, le=1.0)
+
+
+class RouteEvidenceSummarySchema(BaseModel):
+    base_safety_score: float = Field(..., ge=0.0, le=100.0)
+    evidence_confidence_score: float = Field(..., ge=0.0, le=100.0)
+    uncertainty_adjusted_score: float = Field(..., ge=0.0, le=100.0)
+    evidence_status: Literal["sufficient", "limited", "insufficient_evidence"]
+    components: QualityComponentsSchema
+    unknown_distance_share: float = Field(..., ge=0.0, le=1.0)
+    has_synthetic_data: bool
+    conflict_count: int = Field(..., ge=0)
+    missing_factors: list[str]
+    stale_factors: list[str]
+    conflicting_factors: list[str]
+    source_ids: list[str]
+    structured_explanations: list[dict[str, Any]]
+    disclaimer: str
+
+
 class RouteResult(BaseModel):
     route_id: str
     kind: Literal["fastest", "lower_estimated_risk"]
@@ -130,6 +154,7 @@ class RouteResult(BaseModel):
     hotspot: SegmentSummary | None = None
     missing_factors: list[str]
     edge_ids: list[str]
+    evidence_summary: RouteEvidenceSummarySchema | None = None
 
 
 class ReasonItem(BaseModel):
@@ -170,6 +195,7 @@ class RouteCompareResponse(BaseModel):
     reasons: list[ReasonItem]
     hotspot: SegmentSummary | None = None
     warnings: list[str]
+    evidence_summary: RouteEvidenceSummarySchema | None = None
 
 
 class SourceMetadata(BaseModel):
