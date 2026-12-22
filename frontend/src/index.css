@@ -510,6 +510,56 @@ a:focus-visible {
   border-top: 4px solid var(--sr-teal);
 }
 
+.swatch-line.balanced {
+  border-top: 3px dashed #1d5fa7;
+}
+
+.swatch-line.shortest-distance {
+  border-top: 3px dotted #7a5c3e;
+}
+
+.route-card.balanced {
+  background: #f3f7fc;
+}
+
+.route-card.balanced.selected {
+  border-color: #1d5fa7;
+  box-shadow: 0 0 0 2px rgba(29, 95, 167, 0.16);
+}
+
+.baseline-card {
+  border: 1px solid var(--sr-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--sr-bg);
+}
+
+.baseline-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--sr-navy);
+}
+
+.baseline-table th,
+.baseline-table td {
+  padding: 4px 4px;
+  border-bottom: 1px solid #dde7ea;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.baseline-table th:first-child,
+.baseline-table td:first-child {
+  text-align: left;
+  white-space: normal;
+  text-transform: capitalize;
+}
+
+.baseline-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
 .route-stats {
   font-size: 15px;
   font-weight: 600;

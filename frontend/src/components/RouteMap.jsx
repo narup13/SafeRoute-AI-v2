@@ -27,9 +27,16 @@ function makeBadgeIcon(label, className) {
   });
 }
 
+const ROUTE_STYLES = {
+  fastest: { color: "#536575", dashArray: "9 7" },
+  balanced: { color: "#1d5fa7", dashArray: "12 5 2 5" },
+  lower_estimated_risk: { color: "#087D79", dashArray: undefined },
+  shortest_distance: { color: "#7a5c3e", dashArray: "2 6" },
+};
+
 /**
  * Interactive Leaflet RouteMap with distinct line styles + legend + OSM attribution.
- * Never uses green alone to convey safety.
+ * Never uses color alone to convey risk or route type.
  */
 export default function RouteMap({
   origin,
@@ -124,14 +131,14 @@ export default function RouteMap({
       if (coords.length < 2) return;
       coords.forEach((pt) => boundsPoints.push(pt));
 
-      const isLowerRisk = route.kind === "lower_estimated_risk";
+      const style = ROUTE_STYLES[route.kind] || ROUTE_STYLES.fastest;
       const isSelected = route.route_id === selectedRouteId;
 
       const line = L.polyline(coords, {
-        color: isLowerRisk ? "#087D79" : "#536575",
+        color: style.color,
         weight: isSelected ? 6 : 4,
         opacity: isSelected ? 0.95 : 0.72,
-        dashArray: isLowerRisk ? undefined : "9 7",
+        dashArray: style.dashArray,
         lineCap: "round",
         lineJoin: "round",
       });
@@ -219,9 +226,19 @@ export default function RouteMap({
           <span>Fastest (dashed gray)</span>
         </div>
         <div className="map-legend-row">
+          <span className="swatch-line balanced" aria-hidden="true" />
+          <span>Balanced (dash-dot blue)</span>
+        </div>
+        <div className="map-legend-row">
           <span className="swatch-line lower-risk" aria-hidden="true" />
           <span>Lower est. risk (solid teal)</span>
         </div>
+        {routes.some((r) => r.kind === "shortest_distance") && (
+          <div className="map-legend-row">
+            <span className="swatch-line shortest-distance" aria-hidden="true" />
+            <span>Shortest dist. (dotted brown)</span>
+          </div>
+        )}
         {showFacilities && (
           <div className="map-legend-row" style={{ marginTop: 2, fontSize: 12, color: "#536575" }}>
             <span><strong>H</strong> Hospital · <strong>P</strong> Police (unverified)</span>

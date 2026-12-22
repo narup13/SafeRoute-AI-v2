@@ -49,26 +49,56 @@ export default function EvidencePanel({
 
       <EvidenceConfidenceCard summary={selectedRoute.evidence_summary || result.evidence_summary} />
 
-      <div>
-        <div className="field-label">{t.factorDiffs}</div>
-        <div className="form-stack" style={{ gap: 8 }}>
-          {result.reasons.map((item) => (
-            <div key={item.factor} className="factor-card">
-              <div className="factor-card-head">
-                <span>{item.title}</span>
-                <span className={`status-pill ${item.status}`}>
-                  {item.status === "observed"
-                    ? "Observed"
-                    : item.status === "partial"
-                    ? "Partial"
-                    : "Unobserved"}
-                </span>
+      {Array.isArray(result.reasons) && result.reasons.length > 0 && (
+        <div>
+          <div className="field-label">{t.factorDiffs}</div>
+          <div className="form-stack" style={{ gap: 8 }}>
+            {result.reasons.map((item) => (
+              <div key={item.factor} className="factor-card">
+                <div className="factor-card-head">
+                  <span>{item.title}</span>
+                  <span className={`status-pill ${item.status}`}>
+                    {item.status === "observed"
+                      ? "Observed"
+                      : item.status === "partial"
+                      ? "Partial"
+                      : "Unobserved"}
+                  </span>
+                </div>
+                <div className="meta-text" style={{ marginTop: 4 }}>{item.summary}</div>
               </div>
-              <div className="meta-text" style={{ marginTop: 4 }}>{item.summary}</div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+
+      {Array.isArray(selectedRoute.risk_breakdown) && selectedRoute.risk_breakdown.length > 0 && (
+        <div>
+          <div className="field-label">Top Risk &amp; Uncertainty Segments</div>
+          <div className="form-stack" style={{ gap: 6 }}>
+            {selectedRoute.risk_breakdown.map((seg) => (
+              <div key={seg.edge_id} className="factor-card">
+                <div className="factor-card-head">
+                  <span>{seg.name}</span>
+                  <span className={`ev-status-pill ${seg.evidence_status === "insufficient_evidence" ? "insufficient" : seg.evidence_status}`}>
+                    {seg.evidence_status === "insufficient_evidence" ? "Insufficient" : seg.evidence_status}
+                  </span>
+                </div>
+                <div className="meta-text" style={{ marginTop: 3 }}>
+                  {seg.travel_min.toFixed(1)} min · {(seg.length_m / 1000).toFixed(2)} km · Risk{" "}
+                  {seg.risk.toFixed(2)} · Uncertainty {seg.uncertainty.toFixed(2)} · Conf{" "}
+                  {Number(seg.evidence_confidence_score).toFixed(0)}/100
+                </div>
+                {seg.missing_factors?.length > 0 && (
+                  <div className="meta-text" style={{ fontSize: 12 }}>
+                    Missing (prior 0.50): {seg.missing_factors.join(", ")}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {selectedRoute.hotspot && (
         <div className="hotspot-card" role="note">

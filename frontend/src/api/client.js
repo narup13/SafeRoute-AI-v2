@@ -60,6 +60,46 @@ export function compareRoutes(payload, signal) {
   });
 }
 
+export async function planRoutesV2(payload, signal) {
+  const url = `${API_BASE}/api/v2/routes/plan`;
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+      signal,
+    });
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
+    const error = new Error(
+      "Could not reach the SafeRoute AI service. Check your connection or retry."
+    );
+    error.code = "NETWORK_ERROR";
+    error.status = 0;
+    throw error;
+  }
+
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+  if (!response.ok) {
+    const apiErr = data?.error || {};
+    const error = new Error(apiErr.message || `Request failed (HTTP ${response.status}).`);
+    error.code = apiErr.code || `HTTP_${response.status}`;
+    error.status = response.status;
+    error.details = apiErr.details || null;
+    throw error;
+  }
+  return data;
+}
+
 export function fetchDataStatus() {
   return requestJson("/data/status");
 }

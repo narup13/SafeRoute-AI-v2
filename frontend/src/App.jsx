@@ -20,6 +20,7 @@ import {
   fetchLandmarks,
   fetchReports,
   fetchWeatherCurrent,
+  planRoutesV2,
   submitHazardReport,
 } from "./api/client.js";
 import { LANGUAGE_OPTIONS } from "./i18n/index.js";
@@ -199,7 +200,7 @@ export default function App() {
       if (departureTime) {
         payload.departure_time = new Date(departureTime).toISOString();
       }
-      const res = await compareRoutes(payload, controller.signal);
+      const res = await planRoutesV2(payload, controller.signal);
       setCompareResult(res);
       setCachedTimestamp(null);
       saveCachedComparison(res, {
@@ -207,8 +208,11 @@ export default function App() {
         destLabel: destination.label,
         mode: travelMode,
       });
+      const recKind = res.recommended_alternative;
       const preferred =
-        res.routes.find((r) => r.kind === "lower_estimated_risk") || res.routes[0];
+        (recKind && res.routes.find((r) => r.kind === recKind)) ||
+        res.routes.find((r) => r.kind === "lower_estimated_risk") ||
+        res.routes[0];
       setSelectedRouteId(preferred?.route_id || null);
       setActiveTab("compare");
     } catch (err) {
@@ -267,8 +271,10 @@ export default function App() {
   const isDemo = health ? health.data_mode === "demo" : true;
   const isLimitedState = Boolean(
     compareResult &&
-      compareResult.comparison.badge_suppressed &&
-      !compareResult.comparison.lower_risk_recommended
+      ((compareResult.comparison &&
+        compareResult.comparison.badge_suppressed &&
+        !compareResult.comparison.lower_risk_recommended) ||
+        (!compareResult.comparison && !compareResult.recommended_alternative))
   );
 
   return (
@@ -413,7 +419,8 @@ export default function App() {
                   tone="amber"
                   title={`Confidence ${compareResult.routes[0].confidence.toFixed(0)} / 100 — No lower-risk recommendation`}
                   message={
-                    compareResult.comparison.suppression_reason ||
+                    compareResult.comparison?.suppression_reason ||
+                    compareResult.warnings?.[0] ||
                     "Evidence quality is insufficient to recommend an alternative route."
                   }
                 />
@@ -430,7 +437,48 @@ export default function App() {
                 ))}
               </div>
 
-              {compareResult.comparison.lower_risk_recommended && (
+              {Array.isArray(compareResult.baseline_comparisons) &&
+                compareResult.baseline_comparisons.length > 0 && (
+                  <div className="baseline-card">
+                    <div className="field-label" style={{ marginBottom: 6 }}>
+                      Comparison vs. Baselines (Heuristic Proxies)
+                    </div>
+                    <table className="baseline-table">
+                      <thead>
+                        <tr>
+                          <th>Option vs Baseline</th>
+                          <th>Time</th>
+                          <th>Dist</th>
+                          <th>Exp.</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {compareResult.baseline_comparisons.map((bc) => (
+                          <tr key={`${bc.candidate_kind}-${bc.baseline_kind}`}>
+                            <td>
+                              {bc.candidate_kind.replace(/_/g, " ")} vs{" "}
+                              {bc.baseline_kind.replace(/_/g, " ")}
+                            </td>
+                            <td>
+                              {bc.time_delta_min >= 0 ? "+" : ""}
+                              {bc.time_delta_min.toFixed(1)}m
+                            </td>
+                            <td>
+                              {bc.distance_delta_km >= 0 ? "+" : ""}
+                              {bc.distance_delta_km.toFixed(2)}km
+                            </td>
+                            <td>
+                              {bc.exposure_delta_pct >= 0 ? "+" : ""}
+                              {bc.exposure_delta_pct.toFixed(0)}%
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+              {compareResult.comparison?.lower_risk_recommended && (
                 <div className="tradeoff-callout">
                   <div className="tradeoff-main">
                     +{compareResult.comparison.time_delta_min.toFixed(1)} min |{" "}

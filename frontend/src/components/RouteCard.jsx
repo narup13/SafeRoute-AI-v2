@@ -11,13 +11,20 @@ const EV_BADGE_MAP = {
  * RouteCard — Screen 02 comparison card showing ETA, distance, exposure, score, and confidence together.
  */
 export default function RouteCard({ route, selected, onSelect }) {
-  const isLowerRisk = route.kind === "lower_estimated_risk";
+  const kindClass =
+    route.kind === "lower_estimated_risk"
+      ? "lower-risk"
+      : route.kind === "balanced"
+      ? "balanced"
+      : route.kind === "shortest_distance"
+      ? "shortest-distance"
+      : "fastest";
   const evSummary = route.evidence_summary;
   const evBadge = evSummary ? EV_BADGE_MAP[evSummary.evidence_status] : null;
   const BadgeIcon = evBadge ? evBadge.Icon : null;
   const classes = [
     "route-card",
-    isLowerRisk ? "lower-risk" : "fastest",
+    kindClass,
     selected ? "selected" : "",
   ]
     .filter(Boolean)
@@ -27,20 +34,25 @@ export default function RouteCard({ route, selected, onSelect }) {
     <button type="button" className={classes} onClick={() => onSelect(route.route_id)} aria-pressed={selected}>
       <div className="route-card-top">
         <span className="route-label">
-          <span className={`swatch-line ${isLowerRisk ? "lower-risk" : "fastest"}`} aria-hidden="true" />
+          <span className={`swatch-line ${kindClass}`} aria-hidden="true" />
           {route.label}
         </span>
-        {evBadge ? (
-          <span className={`ev-status-pill ${evBadge.className}`}>
-            <BadgeIcon size={12} aria-hidden="true" />
-            {evBadge.label}
-          </span>
-        ) : route.risk_estimate_uncertain ? (
-          <span className="status-pill unobserved" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-            <AlertTriangle size={12} aria-hidden="true" />
-            Uncertain
-          </span>
-        ) : null}
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+          {route.eligible_within_cap === false && (
+            <span className="status-pill unobserved">Over cap</span>
+          )}
+          {evBadge ? (
+            <span className={`ev-status-pill ${evBadge.className}`}>
+              <BadgeIcon size={12} aria-hidden="true" />
+              {evBadge.label}
+            </span>
+          ) : route.risk_estimate_uncertain ? (
+            <span className="status-pill unobserved" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <AlertTriangle size={12} aria-hidden="true" />
+              Uncertain
+            </span>
+          ) : null}
+        </span>
       </div>
 
       <div className="route-stats">
