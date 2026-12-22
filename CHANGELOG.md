@@ -1,5 +1,21 @@
 # Changelog — SafeRoute AI
 
+## [2.0.0-rc1] — 2026-12-22 (`feature/v2-evidence-aware-routing`)
+### Added
+- **Phase 1 — Evidence-Aware Risk & Confidence Engine (`e160d00`):** `backend/app/risk/evidence_engine.py`, `POST /api/v2/evidence/evaluate`, additive `evidence_summary` on `/api/v1/routes/compare`, `EvidenceConfidenceCard.jsx`, and migration preview `003_road_segment_evidence.sql` (+ rollback). Separate base/confidence/adjusted scores, 4 quality bars (`coverage`, `freshness`, `source_reliability`, `agreement`), neutral prior `0.50` for missing/stale data, and conflict detection.
+- **Phase 2 — Risk-Aware Graph Routing (`66b27a6`):** `backend/app/routing/risk_router.py`, `POST /api/v2/routes/plan`, nonnegative composite costs, optimal bidirectional A\* & exact Dijkstra, 4 route objectives (`shortest_distance`, `fastest`, `balanced`, `lower_estimated_risk`), legal access/one-way/mode checks, baseline comparison table, and distinct accessible line styles on `RouteMap.jsx`.
+- **Phase 3 — Personalized Mobility Risk (`c990286`):** `backend/app/risk/mobility_profiles.py`, `GET /api/v2/routes/profiles`, `POST /api/v2/routes/compare-modes`, unvalidated heuristic profiles for `Car`, `Motorcycle`, and `Pedestrian`, factor-level cross-mode divergence explanations, and segmented 3-button Vehicle Selector in `TripForm.jsx`.
+- **Phase 4 — Hazard Trust & Verification (`635a703`):** `backend/app/services/hazard_trust.py`, `/api/v2/hazards/*` API, 5-state lifecycle (`pending`, `verified`, `disputed`, `resolved`, `expired`), geospatial duplicate detection (`150 m`), anti-self/repeat confirmation, server-side trust score, provisional urgent warnings, updated `ReportForm.jsx` / `ModeratorModal.jsx`, and migration preview `004_hazard_trust_and_verification.sql` (+ rollback).
+- **Phase 5 — Arrival-Time Risk Assessment (`8202580`):** `backend/app/services/arrival_risk.py`, `/api/v2/arrival/assess` & `/api/v2/arrival/compare-departures`, grid-cached hourly Open-Meteo forecasts, time-dependent Dijkstra, lead-time uncertainty decay, explicit `flood_inferred=false`, outage/stale fallback, and `ArrivalRiskPanel.jsx`.
+- **Phase 6 — Emergency Accessibility (`6d3d87e`):** `backend/app/services/emergency_access.py`, `POST /api/v2/emergency/assess`, multi-source directed Dijkstra to mapped hospitals/police/assistance locations, verified vs. unverified distinction, `open_status_verified=false`, TTL cache, `EmergencyAccessPanel.jsx`, preserving v1 `112` SOS flow.
+- **Release Audit Documentation:** `V2_RELEASE_REPORT.md`, `TEST_RESULTS.md`, `BENCHMARK_REPORT.md`, `SECURITY_AUDIT.md`, `DATASET_CARD.md`, `ALGORITHM_LIMITATIONS.md`, `DEPLOYMENT_GUIDE.md`.
+
+### Fixed
+- Clear user-facing error message when Vite proxy receives empty `HTTP 500` (backend port `8000` unreachable) and `flex-wrap` header fix preventing Account button clipping (`aa72a6e`).
+
+### Verified
+- `76 passed, 2 warnings in 21.39s` (`pytest -v --tb=short`), `npm run build` (`3.44s`), `npm audit` (`0` vulnerabilities), `pip check` (clean), and live Open-Meteo hourly API (`48` slots, `status: live`).
+
 ## [2.0.0-phase1] — 2026-12-22 (`feature/v2-evidence-aware-routing`)
 ### Added
 - Root `.env` loading via `python-dotenv` (`override=False`) in `backend/app/config.py`; added explicit `python-dotenv>=1.0.0`.

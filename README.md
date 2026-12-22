@@ -1,12 +1,22 @@
-# SafeRoute AI — NaviSentinels (v1.0 Demo)
+# SafeRoute AI — NaviSentinels (v2.0 Release Candidate)
 
-Confidence-aware road-risk decision support system comparing fastest vs. lower-estimated-risk routes with explicit trade-offs, evidence confidence, detour caps, and uncertainty suppression.
+Evidence-aware road-risk decision support system comparing fastest, shortest-distance, balanced, and lower-estimated-risk routes with explicit uncertainty, travel-mode profiles, hazard verification, arrival-time forecasts, and road-network emergency accessibility.
 
-> **Product promise:** Compare routes by estimated risk, time, and evidence quality. **Never promise a safe journey.** All built-in demo values are synthetic fixtures — not real crash, pothole, or lighting observations.
+> **Product promise:** Compare routes by estimated risk, time, and evidence quality. **Never promise a safe journey or guaranteed emergency response.** Heuristic scores are **not** validated crash probabilities or trained ML predictions.
 
 ---
 
-## Included Scope (P0 + P1)
+## Implemented Scope (v1.0 + v2.0 Phases 1–6)
+
+### v2.0 APIs (`/api/v2/*`)
+- **`POST /api/v2/evidence/evaluate`** *(Phase 1)* — deterministic evidence confidence engine returning separate `base_safety_score`, `evidence_confidence_score`, and `uncertainty_adjusted_score` with 4 quality components (`coverage`, `freshness`, `source_reliability`, `agreement`). Missing/stale data uses neutral prior `0.50` — never zero risk.
+- **`POST /api/v2/routes/plan`** *(Phase 2)* — road-segment-level risk optimization via bidirectional A\* or exact Dijkstra (`shortest_distance`, `fastest`, `balanced`, `lower_estimated_risk`), respecting one-way direction, closures, legal access, detour caps, and baseline deltas.
+- **`GET /api/v2/routes/profiles` & `POST /api/v2/routes/compare-modes`** *(Phase 3)* — configurable unvalidated heuristic profiles for **Car (`drive`)**, **Motorcycle (`two_wheeler`)**, and **Pedestrian (`walk`)** with factor-level divergence explanations.
+- **`/api/v2/hazards/*`** *(Phase 4)* — authenticated 5-state hazard trust lifecycle (`pending`, `verified`, `disputed`, `resolved`, `expired`), geospatial duplicate detection (`150 m`), anti-self/repeat confirmation, provisional urgent warnings (clearly labeled unverified), and moderator audit queue.
+- **`POST /api/v2/arrival/assess` & `POST /api/v2/arrival/compare-departures`** *(Phase 5)* — time-dependent Dijkstra using segment arrival times and grid-cached hourly **Open-Meteo** forecasts (`flood_inferred = false`).
+- **`POST /api/v2/emergency/assess`** *(Phase 6)* — multi-source directed Dijkstra to mapped hospitals, police stations, and verified assistance locations (`open_status_verified = false`, `guaranteed_response = false`).
+
+### v1.0 APIs (`/api/v1/*`, Backward-Compatible)
 
 - **Backend (`backend/`)** — FastAPI + Pydantic + NetworkX + SQLite:
   - `GET /api/v1/health` — readiness, snapshot ID, model version, data mode.
@@ -77,13 +87,15 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step instructions to de
 - Do not infer crime risk from demographics or label neighborhoods unsafe.
 
 ## Documentation
-- [API.md](API.md) — Complete `/api/v1` endpoint reference (guest, `/me`, `/admin`).
-- [SECURITY.md](SECURITY.md) — Supabase JWT verification, RBAC, RLS & privacy controls.
+- [V2_RELEASE_REPORT.md](V2_RELEASE_REPORT.md) — Final integration & 16-point release audit.
+- [TEST_RESULTS.md](TEST_RESULTS.md) — Actual `pytest` (`76/76`), build, `npm audit`, and live Open-Meteo results.
+- [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md) — Real OSM graph latency, memory, and baseline comparisons.
+- [SECURITY_AUDIT.md](SECURITY_AUDIT.md) — JWT/JWKS, RBAC, RLS, Turnstile, secrets, and dependency audit.
+- [DATASET_CARD.md](DATASET_CARD.md) — Dataset provenance, gaps, and licensing.
+- [ALGORITHM_LIMITATIONS.md](ALGORITHM_LIMITATIONS.md) — Heuristic assumptions and ML promotion gate.
+- [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) — Free hosting, Supabase Auth, migrations & rollback guide.
+- [API.md](API.md) — Legacy `/api/v1` endpoint reference.
+- [SECURITY.md](SECURITY.md) — Core security controls.
 - [CHANGELOG.md](CHANGELOG.md) — Release history.
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Free hosting, Supabase Auth setup, migrations & rollback.
 - [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md) — Plain-language privacy policy.
-- [docs/LAUNCH_GATE_CHECKLIST.md](docs/LAUNCH_GATE_CHECKLIST.md) — PRD §7 usability, accessibility & legal gate.
-- [PROJECT_AUDIT.md](PROJECT_AUDIT.md) — Read-only pre-remediation technical audit.
-- [docs/V2_BASELINE_AUDIT.md](docs/V2_BASELINE_AUDIT.md) & [docs/V2_IMPLEMENTATION_PLAN.md](docs/V2_IMPLEMENTATION_PLAN.md) — SafeRoute AI v2.0 planning docs.
-- [docs/PHASE_1_IMPLEMENTATION_REPORT.md](docs/PHASE_1_IMPLEMENTATION_REPORT.md) — v2.0 Phase 1 foundation report, [tests](docs/PHASE_1_TEST_RESULTS.md), [security](docs/PHASE_1_SECURITY_REPORT.md), and [changed files](docs/PHASE_1_CHANGED_FILES.md).
 - [LICENSE](LICENSE) — MIT License.
