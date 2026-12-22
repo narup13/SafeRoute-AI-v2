@@ -171,13 +171,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (activeTab === "support" && !facilitiesData && !facilitiesLoading) {
+    if (activeTab === "support" && !facilitiesData && !facilitiesLoading && !facilitiesError) {
       loadFacilities();
     }
     if (activeTab === "report") {
       loadReports();
     }
-  }, [activeTab, facilitiesData, facilitiesLoading, loadFacilities, loadReports]);
+  }, [activeTab, facilitiesData, facilitiesLoading, facilitiesError, loadFacilities, loadReports]);
 
   const handleCompare = useCallback(async () => {
     if (compareAbortRef.current) {
