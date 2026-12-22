@@ -14,7 +14,8 @@ from app.config import settings
 from app.data.db import create_database
 from app.data.loader import load_snapshot
 from app.risk.carre import load_calibrated_weights
-from app.routers import admin, data, evidence_v2, facilities, health, live, me, reports, routes, routes_v2
+from app.routers import admin, data, evidence_v2, facilities, hazards_v2, health, live, me, reports, routes, routes_v2
+from app.services.hazard_trust import SQLiteHazardTrustStore
 from app.services.geocode_service import GeocodeService
 from app.services.rate_limit import create_rate_limiter
 from app.services.weather_service import WeatherService
@@ -89,6 +90,7 @@ async def lifespan(app: FastAPI):
         settings.database_url,
         auto_run_migrations=settings.auto_run_migrations,
     )
+    app.state.hazard_store = SQLiteHazardTrustStore(settings.sqlite_path)
     app.state.snapshot_path = settings.snapshot_path
     app.state.active_snapshot_path = settings.snapshot_path
     try:
@@ -200,6 +202,7 @@ def create_app() -> FastAPI:
     app.include_router(me.router, prefix=settings.api_prefix)
     app.include_router(evidence_v2.router, prefix="/api")
     app.include_router(routes_v2.router, prefix="/api")
+    app.include_router(hazards_v2.router, prefix="/api")
 
     @app.get("/")
     def root() -> dict[str, str]:

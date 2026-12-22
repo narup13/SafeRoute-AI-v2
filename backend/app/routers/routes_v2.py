@@ -20,6 +20,7 @@ from app.routing.risk_router import (
 )
 from app.schemas.contracts import Coordinate, TravelMode
 from app.services.compare_service import _check_pilot_bounds
+from app.services.hazard_trust import build_hazard_evidence_overlay
 
 router = APIRouter(prefix="/v2/routes", tags=["routes-v2"])
 
@@ -207,7 +208,21 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
         )
         evidence_map = {eid: {**fmap, "weather": live_ev} for eid, fmap in base_evidence.items()}
     else:
-        evidence_map = base_evidence
+        evidence_map = {eid: dict(fmap) for eid, fmap in base_evidence.items()}
+
+    # Phase 4: Overlay verified / disputed / credible provisional hazards (resolved & expired skipped)
+    hazard_store = getattr(request.app.state, "hazard_store", None)
+    provisional_warnings: list[dict[str, Any]] = []
+    if hazard_store is not None and not use_limited:
+        active_hazards = hazard_store.list_active_for_routing()
+        hz_overlay, provisional_warnings = build_hazard_evidence_overlay(active_hazards)
+        for edge_id, fmap in hz_overlay.items():
+            merged = dict(evidence_map.get(edge_id, {}))
+            for factor, ev in fmap.items():
+                existing = merged.get(factor)
+                if existing is None or (existing.value or 0.0) < (ev.value or 0.0):
+                    merged[factor] = ev
+            evidence_map[edge_id] = merged
 
     try:
         active_profile = get_mobility_profile(
@@ -316,6 +331,7 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
             for c in result.baseline_comparisons
         ],
         "warnings": list(result.warnings),
+        "provisional_warnings": provisional_warnings,
         "mode_profile": active_profile.to_dict(),
         "mode_explanations": (
             _compute_cross_mode_explanations(

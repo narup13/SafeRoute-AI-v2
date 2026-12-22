@@ -290,3 +290,66 @@ export function publishVerifiedSnapshot(token) {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
+
+// ---- Phase 4: Hazard Trust & Verification Lifecycle (v2 API) ----
+async function requestV2(path, options = {}) {
+  const response = await fetch(`${API_BASE}/api/v2${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+  if (!response.ok) {
+    const apiErr = data?.error || {};
+    const err = new Error(apiErr.message || `Request failed (HTTP ${response.status}).`);
+    err.code = apiErr.code || `HTTP_${response.status}`;
+    err.status = response.status;
+    throw err;
+  }
+  return data;
+}
+
+export function fetchHazardsV2(status = "all") {
+  return requestV2(`/hazards?status=${encodeURIComponent(status)}`);
+}
+
+export function createHazardV2(token, payload) {
+  return requestV2("/hazards", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function confirmHazardV2(token, hazardId, vote, note = null) {
+  return requestV2(`/hazards/${encodeURIComponent(hazardId)}/confirm`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ vote, note: note || null }),
+  });
+}
+
+export function fetchAdminHazardsV2(token, status = "all") {
+  return requestV2(`/hazards/admin/queue?status=${encodeURIComponent(status)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function transitionHazardV2(token, hazardId, targetStatus, reviewerNote = null) {
+  return requestV2(`/hazards/${encodeURIComponent(hazardId)}/transition`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      target_status: targetStatus,
+      reviewer_note: reviewerNote || null,
+    }),
+  });
+}

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, ClipboardCheck, Crosshair, MapPin, Send } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardCheck, Crosshair, MapPin, Send, ThumbsDown, ThumbsUp } from "lucide-react";
 import StatusBanner from "./StatusBanner.jsx";
 import TurnstileWidget, { isTurnstileConfigured } from "./TurnstileWidget.jsx";
+import { confirmHazardV2, fetchHazardsV2 } from "../api/client.js";
 
 const HAZARD_TYPES = [
   { value: "pothole", label: "Pothole" },
@@ -33,6 +34,7 @@ export default function ReportForm({
   onReportLocationChange,
   onSubmitReport,
   onRefreshReports,
+  accessToken = null,
 }) {
   const [subMode, setSubMode] = useState("quick"); // quick | audit
   const [hazardType, setHazardType] = useState("pothole");
@@ -50,6 +52,36 @@ export default function ReportForm({
   const [err, setErr] = useState(null);
   const [turnstileToken, setTurnstileToken] = useState(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [v2Hazards, setV2Hazards] = useState([]);
+  const [voteFeedback, setVoteFeedback] = useState(null);
+
+  const loadV2Hazards = async () => {
+    try {
+      const data = await fetchHazardsV2("all");
+      setV2Hazards(Array.isArray(data?.hazards) ? data.hazards : []);
+    } catch {
+      // non-blocking
+    }
+  };
+
+  useEffect(() => {
+    loadV2Hazards();
+  }, []);
+
+  const handleVote = async (hazardId, vote) => {
+    setVoteFeedback(null);
+    if (!accessToken) {
+      setVoteFeedback({ tone: "amber", msg: "Sign in to independently confirm or dispute hazards." });
+      return;
+    }
+    try {
+      await confirmHazardV2(accessToken, hazardId, vote);
+      setVoteFeedback({ tone: "info", msg: `Recorded independent ${vote} for ${hazardId}.` });
+      loadV2Hazards();
+    } catch (error) {
+      setVoteFeedback({ tone: "danger", msg: error.message || "Could not submit feedback." });
+    }
+  };
 
   useEffect(() => {
     if (selectedEdgeIds.length > 0 && (!edgeId || !selectedEdgeIds.includes(edgeId))) {
@@ -396,6 +428,51 @@ export default function ReportForm({
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {v2Hazards.length > 0 && (
+        <div>
+          <div className="field-label" style={{ marginTop: 6 }}>
+            Community Hazard Verification ({v2Hazards.length})
+          </div>
+          {voteFeedback && (
+            <div style={{ marginBottom: 6 }}>
+              <StatusBanner tone={voteFeedback.tone} message={voteFeedback.msg} />
+            </div>
+          )}
+          <div className="form-stack" style={{ gap: 8 }}>
+            {v2Hazards.slice(0, 5).map((h) => {
+              const active = h.status === "pending" || h.status === "verified" || h.status === "disputed";
+              return (
+                <div key={h.id} className="report-item">
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }}>
+                    <strong style={{ textTransform: "capitalize" }}>
+                      {h.type.replace("_", " ")}
+                    </strong>
+                    <span className={`status-pill ${h.status === "verified" ? "observed" : "unobserved"}`}>
+                      {h.status}
+                      {h.provisional_warning ? " · provisional" : ""}
+                    </span>
+                  </div>
+                  <div className="meta-text" style={{ marginTop: 2 }}>
+                    Trust {Math.round(h.trust_score * 100)}/100 · {h.confirm_count} confirm / {h.dispute_count} dispute
+                    {h.edge_id ? ` · Seg ${h.edge_id}` : ""}
+                  </div>
+                  {active && (
+                    <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleVote(h.id, "confirm")}>
+                        <ThumbsUp size={13} aria-hidden="true" /> Confirm
+                      </button>
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleVote(h.id, "dispute")}>
+                        <ThumbsDown size={13} aria-hidden="true" /> Dispute
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

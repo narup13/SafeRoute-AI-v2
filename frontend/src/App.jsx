@@ -415,6 +415,15 @@ export default function App() {
                 </p>
               </div>
 
+              {Array.isArray(compareResult.provisional_warnings) &&
+                compareResult.provisional_warnings.length > 0 && (
+                  <StatusBanner
+                    tone="amber"
+                    title="Provisional Urgent Warning (Unverified)"
+                    message={compareResult.provisional_warnings.map((w) => w.message).join(" ")}
+                  />
+                )}
+
               {isLimitedState && (
                 <StatusBanner
                   tone="amber"
@@ -604,6 +613,7 @@ export default function App() {
               onReportLocationChange={setReportLocation}
               onSubmitReport={(payload) => submitHazardReport(payload, accessToken)}
               onRefreshReports={loadReports}
+              accessToken={accessToken}
             />
           )}
 
