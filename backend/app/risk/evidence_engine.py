@@ -97,6 +97,7 @@ class EvidenceEngineConfig:
     factor_weights: dict[str, float] = field(
         default_factory=lambda: _load_json_dict("EVIDENCE_FACTOR_WEIGHTS_JSON", DEFAULT_FACTOR_WEIGHTS)
     )
+    factor_multipliers: dict[str, float] | None = None
     half_life_hours: dict[str, float] = field(
         default_factory=lambda: _load_json_dict("EVIDENCE_HALF_LIFE_HOURS_JSON", DEFAULT_FACTOR_HALF_LIFE_HOURS)
     )
@@ -389,7 +390,12 @@ def evaluate_edge_evidence(
         vals = [o.value for o, _f, _r in valid_entries]
         w_sum = sum(max(1e-6, f * r) for _o, f, r in valid_entries)
         raw_hazard = sum(o.value * max(1e-6, f * r) for o, f, r in valid_entries) / w_sum
-        eff_hazard = raw_hazard * 0.45 if (factor == "lighting" and not nighttime) else raw_hazard
+        mult = 1.0
+        if cfg.factor_multipliers and factor in cfg.factor_multipliers:
+            mult = max(0.0, float(cfg.factor_multipliers[factor]))
+        eff_hazard = _clamp(
+            raw_hazard * 0.45 * mult if (factor == "lighting" and not nighttime) else raw_hazard * mult
+        )
         avg_fresh = sum(f for _o, f, _r in valid_entries) / len(valid_entries)
         avg_rel = sum(r for _o, _f, r in valid_entries) / len(valid_entries)
 

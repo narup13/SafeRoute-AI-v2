@@ -561,6 +561,101 @@ a:focus-visible {
   border-bottom: none;
 }
 
+/* Phase 3: Vehicle selector & travel-mode comparison */
+.vehicle-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vehicle-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 54px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1.5px solid var(--sr-border);
+  background: var(--sr-white);
+  color: var(--sr-navy);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.vehicle-btn:hover {
+  background: var(--sr-surface);
+}
+
+.vehicle-btn.active {
+  background: var(--sr-teal);
+  color: var(--sr-white);
+  border-color: var(--sr-teal);
+}
+
+.profile-hint {
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--sr-border);
+  background: var(--sr-bg);
+  font-size: 12px;
+  color: var(--sr-slate);
+  line-height: 1.35;
+}
+
+.profile-hint-tag {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sr-amber);
+}
+
+.mode-compare-card {
+  border: 1px solid var(--sr-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--sr-white);
+}
+
+.mode-compare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mode-compare-row {
+  border: 1px solid #e1ebee;
+  border-radius: 6px;
+  padding: 7px 9px;
+  background: var(--sr-bg);
+}
+
+.mode-compare-row.current {
+  border-color: var(--sr-teal);
+  background: var(--sr-surface);
+}
+
+.mode-compare-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--sr-navy);
+  margin-bottom: 2px;
+}
+
+.mode-compare-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sr-slate);
+  white-space: nowrap;
+}
+
 .route-stats {
   font-size: 15px;
   font-weight: 600;

@@ -196,6 +196,7 @@ export default function App() {
         mode: travelMode,
         detour_cap: Number(detourCap),
         scenario: limitedDemo ? "limited_evidence" : "default",
+        compare_modes: true,
       };
       if (departureTime) {
         payload.departure_time = new Date(departureTime).toISOString();
@@ -491,6 +492,40 @@ export default function App() {
                   </div>
                 </div>
               )}
+
+              {Array.isArray(compareResult.mode_explanations) &&
+                compareResult.mode_explanations.length > 0 && (
+                  <div className="mode-compare-card" aria-label="Travel mode route comparison">
+                    <div className="field-label" style={{ marginBottom: 6 }}>
+                      How Route Varies by Travel Mode
+                    </div>
+                    <div className="mode-compare-list">
+                      {compareResult.mode_explanations.map((item) => (
+                        <div
+                          key={item.mode}
+                          className={`mode-compare-row ${item.mode === travelMode ? "current" : ""}`}
+                        >
+                          <div className="mode-compare-head">
+                            <strong>{item.label}</strong>
+                            <span className="mode-compare-badge">
+                              {item.accessible
+                                ? `${item.travel_min.toFixed(1)} min · ${item.distance_km.toFixed(1)} km`
+                                : "No access"}
+                            </span>
+                          </div>
+                          <div className="meta-text" style={{ fontSize: 12 }}>
+                            {item.primary_reason}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {compareResult.mode_profile && !compareResult.mode_profile.is_calibrated && (
+                      <div className="profile-hint-tag" style={{ marginTop: 6 }}>
+                        {compareResult.mode_profile.assumption_note}
+                      </div>
+                    )}
+                  </div>
+                )}
 
               {compareResult.warnings.length > 0 && (
                 <div className="meta-text" style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>

@@ -10,10 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import settings
 from app.risk.carre import FactorEvidence, is_nighttime
+from app.risk.mobility_profiles import get_mobility_profile, list_mobility_profiles
 from app.routing.engine import snap_to_nearest_node
 from app.routing.risk_router import (
     RiskCostConfig,
     RiskRouteCandidate,
+    explain_mode_differences,
     plan_risk_aware_routes,
 )
 from app.schemas.contracts import Coordinate, TravelMode
@@ -43,7 +45,31 @@ class RoutePlanV2Request(BaseModel):
     departure_time: datetime | None = None
     scenario: Literal["default", "limited_evidence"] = "default"
     cost_config: RiskCostConfigInput | None = None
+    profile_weights: dict[str, float] | None = None
+    compare_modes: bool = False
     use_dijkstra: bool = False
+
+
+class CompareModesRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    origin: Coordinate
+    destination: Coordinate
+    detour_cap: float = Field(default=0.25, ge=0.0, le=0.75)
+    departure_time: datetime | None = None
+    scenario: Literal["default", "limited_evidence"] = "default"
+
+
+@router.get("/profiles")
+def get_mobility_profiles() -> dict[str, Any]:
+    """Return documented, configurable travel-mode risk profiles and unvalidated assumptions."""
+    return {
+        "profiles": list_mobility_profiles(),
+        "disclaimer": (
+            "All travel-mode weights and hazard sensitivity multipliers are documented heuristic defaults — "
+            "NOT empirically calibrated probabilities or validated crash-reduction models."
+        ),
+    }
 
 
 def _serialize_route(r: RiskRouteCandidate) -> dict[str, Any]:
@@ -183,6 +209,17 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
     else:
         evidence_map = base_evidence
 
+    try:
+        active_profile = get_mobility_profile(
+            payload.mode,
+            factor_weights_override=payload.profile_weights,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"code": "INVALID_PROFILE_WEIGHTS", "message": str(exc)},
+        ) from exc
+
     if payload.cost_config is not None:
         cfg = RiskCostConfig(
             alpha_balanced=payload.cost_config.alpha_balanced,
@@ -193,7 +230,13 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
             detour_cap_distance=payload.cost_config.detour_cap_distance,
         )
     else:
-        cfg = RiskCostConfig(detour_cap_time=payload.detour_cap)
+        cfg = RiskCostConfig(
+            alpha_balanced=active_profile.default_alpha_balanced,
+            beta_balanced=active_profile.default_beta_balanced,
+            alpha_lower_risk=active_profile.default_alpha_lower_risk,
+            beta_lower_risk=active_profile.default_beta_lower_risk,
+            detour_cap_time=payload.detour_cap,
+        )
 
     night = is_nighttime(payload.departure_time)
     result = plan_risk_aware_routes(
@@ -204,6 +247,7 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
         mode=payload.mode,
         nighttime=night,
         cost_config=cfg,
+        profile=active_profile,
         use_dijkstra=payload.use_dijkstra,
     )
     if result is None:
@@ -272,4 +316,103 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
             for c in result.baseline_comparisons
         ],
         "warnings": list(result.warnings),
+        "mode_profile": active_profile.to_dict(),
+        "mode_explanations": (
+            _compute_cross_mode_explanations(
+                request, payload.origin, payload.destination, payload.detour_cap, night, payload.scenario
+            )
+            if payload.compare_modes
+            else None
+        ),
+    }
+
+
+def _compute_cross_mode_explanations(
+    request: Request,
+    origin: Coordinate,
+    destination: Coordinate,
+    detour_cap: float,
+    night: bool,
+    scenario: str,
+) -> list[dict[str, Any]]:
+    drive_snap = request.app.state.snapshot
+    walk_snap = getattr(request.app.state, "walk_snapshot", None)
+    weather_service = getattr(request.app.state, "weather_service", None)
+    use_limited = scenario == "limited_evidence"
+    weather_snapshot = weather_service.get_current() if (weather_service and not use_limited) else None
+
+    plans: dict[str, Any] = {}
+    evidence_for_explain: dict[str, dict[str, FactorEvidence]] = {}
+
+    for m in ("drive", "two_wheeler", "walk"):
+        snap = walk_snap if (m == "walk" and walk_snap is not None) else drive_snap
+        if snap is None:
+            plans[m] = None
+            continue
+        so = snap_to_nearest_node(snap.graph, origin.lat, origin.lon, settings.max_snap_distance_m)
+        sd = snap_to_nearest_node(snap.graph, destination.lat, destination.lon, settings.max_snap_distance_m)
+        if so is None or sd is None or so[0] == sd[0]:
+            plans[m] = None
+            continue
+        base_ev = snap.limited_evidence_by_edge if use_limited else snap.evidence_by_edge
+        if weather_snapshot is not None and weather_snapshot.status in ("live", "stale") and weather_snapshot.hazard_value is not None:
+            live_ev = FactorEvidence(
+                factor="weather",
+                value=weather_snapshot.hazard_value,
+                quality=weather_snapshot.quality,
+                is_expired=False,
+                is_synthetic=False,
+                observed_at=weather_snapshot.observed_at,
+                expires_at=weather_snapshot.expires_at,
+                source_id=weather_snapshot.source_id,
+            )
+            ev_map = {eid: {**fmap, "weather": live_ev} for eid, fmap in base_ev.items()}
+        else:
+            ev_map = base_ev
+        prof = get_mobility_profile(m)
+        cfg = RiskCostConfig(
+            alpha_balanced=prof.default_alpha_balanced,
+            beta_balanced=prof.default_beta_balanced,
+            alpha_lower_risk=prof.default_alpha_lower_risk,
+            beta_lower_risk=prof.default_beta_lower_risk,
+            detour_cap_time=detour_cap,
+        )
+        plans[m] = plan_risk_aware_routes(
+            snap.graph, ev_map, so[0], sd[0], mode=m, nighttime=night, cost_config=cfg, profile=prof
+        )
+        if m == "drive" or not evidence_for_explain:
+            evidence_for_explain = ev_map
+
+    return explain_mode_differences(plans, evidence_for_explain)
+
+
+@router.post("/compare-modes")
+def post_compare_modes(request: Request, payload: CompareModesRequest) -> dict[str, Any]:
+    """Compare Car, Motorcycle, and Pedestrian route recommendations and explain factor differences."""
+    snapshot = request.app.state.snapshot
+    if snapshot is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": "GRAPH_NOT_READY", "message": "Road graph snapshot is not loaded."},
+        )
+    try:
+        _check_pilot_bounds(payload.origin, "Origin", settings, snapshot)
+        _check_pilot_bounds(payload.destination, "Destination", settings, snapshot)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"code": getattr(exc, "code", "OUT_OF_PILOT_AREA"), "message": getattr(exc, "message", str(exc))},
+        ) from exc
+
+    night = is_nighttime(payload.departure_time)
+    explanations = _compute_cross_mode_explanations(
+        request, payload.origin, payload.destination, payload.detour_cap, night, payload.scenario
+    )
+    return {
+        "is_nighttime_weighting": night,
+        "modes": explanations,
+        "disclaimer": (
+            "Mode profiles use documented unvalidated heuristic defaults — NOT empirically calibrated "
+            "crash probabilities or guaranteed safety reductions."
+        ),
     }

@@ -28,11 +28,11 @@ import itertools
 import math
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Callable, Literal
+from typing import Any, Callable, Literal
 
 import networkx as nx
 
-from app.risk.carre import FACTOR_LABELS, FactorEvidence, MODE_TIME_MULTIPLIERS, get_factor_weights
+from app.risk.carre import FACTOR_LABELS, FactorEvidence
 from app.risk.evidence_engine import (
     EdgeEvidenceAssessment,
     EvidenceEngineConfig,
@@ -42,6 +42,7 @@ from app.risk.evidence_engine import (
     evaluate_edge_evidence,
     evaluate_route_evidence,
 )
+from app.risk.mobility_profiles import MobilityProfile, get_mobility_profile
 from app.routing.engine import (
     EdgeKeyTuple,
     MAX_HEURISTIC_SPEED_M_PER_MIN,
@@ -149,6 +150,7 @@ class RiskAwarePlanResult:
     cost_config: RiskCostConfig
     warnings: tuple[str, ...]
     algorithm: str
+    mode_profile: MobilityProfile | None = None
 
 
 def is_edge_accessible(data: dict, mode: str) -> bool:
@@ -165,21 +167,23 @@ def is_edge_accessible(data: dict, mode: str) -> bool:
     ):
         return False
 
-    # Mode-specific highway legality checks
+    # Mode-specific highway legality checks from configurable MobilityProfile
+    profile = get_mobility_profile(mode)
     hw_raw = osm_tags.get("highway") or data.get("highway")
     highways = (
         {h.strip().lower() for h in hw_raw if isinstance(h, str)}
         if isinstance(hw_raw, list)
         else ({hw_raw.strip().lower()} if isinstance(hw_raw, str) else set())
     )
-    if mode == "walk" and (highways & WALK_FORBIDDEN_HIGHWAYS):
-        return False
-    if mode == "drive" and (highways & DRIVE_FORBIDDEN_HIGHWAYS):
-        # Allow only if explicit motor vehicle access overrides the highway default
-        if not ("motor_vehicle" in osm_tags and str(osm_tags["motor_vehicle"]).lower() == "yes"):
+    if highways & profile.forbidden_highways:
+        # Motor vehicles may enter only when OSM explicitly sets motor_vehicle=yes
+        if (
+            highways & profile.requires_motor_vehicle_override_for
+            and str(osm_tags.get("motor_vehicle", "")).lower() == "yes"
+        ):
+            pass
+        else:
             return False
-    if mode == "two_wheeler" and (highways & TWO_WHEELER_FORBIDDEN_HIGHWAYS):
-        return False
 
     # Snapshot-level access list (preserved from v1.0)
     allowed_modes = data.get("access", ["drive"])
@@ -500,6 +504,7 @@ def plan_risk_aware_routes(
     nighttime: bool = False,
     cost_config: RiskCostConfig | None = None,
     evidence_config: EvidenceEngineConfig | None = None,
+    profile: MobilityProfile | None = None,
     reference_time: datetime | None = None,
     use_dijkstra: bool = False,
 ) -> RiskAwarePlanResult | None:
@@ -511,15 +516,24 @@ def plan_risk_aware_routes(
     if origin_node == destination_node:
         return None
 
-    cfg = cost_config or RiskCostConfig()
-    ev_cfg = evidence_config or EvidenceEngineConfig(factor_weights=dict(get_factor_weights(mode)))
+    active_profile = profile or get_mobility_profile(mode)
+    cfg = cost_config or RiskCostConfig(
+        alpha_balanced=active_profile.default_alpha_balanced,
+        beta_balanced=active_profile.default_beta_balanced,
+        alpha_lower_risk=active_profile.default_alpha_lower_risk,
+        beta_lower_risk=active_profile.default_beta_lower_risk,
+    )
+    ev_cfg = evidence_config or EvidenceEngineConfig(
+        factor_weights=dict(active_profile.factor_weights),
+        factor_multipliers=active_profile.factor_multipliers(nighttime=nighttime),
+    )
     prep = get_prepared_graph(graph)
 
     graph_is_walk = any(
         d.get("mode") == "walk"
         for _, _, d in itertools.islice(graph.edges(data=True), 5)
     )
-    time_mult = 1.0 if (mode == "walk" and graph_is_walk) else MODE_TIME_MULTIPLIERS.get(mode, 1.0)
+    time_mult = 1.0 if (mode == "walk" and graph_is_walk) else active_profile.speed_multiplier_on_drive_graph
 
     edge_assessment_cache: dict[str, EdgeEvidenceAssessment] = {}
 
@@ -781,4 +795,132 @@ def plan_risk_aware_routes(
         cost_config=cfg,
         warnings=tuple(warnings),
         algorithm=algorithm_name,
+        mode_profile=active_profile,
     )
+
+
+def _route_factor_averages(
+    edge_ids: list[str],
+    evidence_by_edge: dict[str, dict[str, FactorEvidence]],
+) -> dict[str, float | None]:
+    """Compute raw observed average hazard [0, 1] per factor along a route (None if unobserved)."""
+    sums: dict[str, float] = {}
+    counts: dict[str, int] = {}
+    for eid in edge_ids:
+        fmap = evidence_by_edge.get(eid, {})
+        for factor, ev in fmap.items():
+            if ev.value is None or ev.is_expired:
+                continue
+            sums[factor] = sums.get(factor, 0.0) + max(0.0, min(1.0, float(ev.value)))
+            counts[factor] = counts.get(factor, 0) + 1
+    out: dict[str, float | None] = {}
+    for f in ("accident_history", "road_surface", "lighting", "weather"):
+        out[f] = round(sums[f] / counts[f], 3) if counts.get(f, 0) > 0 else None
+    return out
+
+
+def explain_mode_differences(
+    plans_by_mode: dict[str, RiskAwarePlanResult | None],
+    evidence_by_edge: dict[str, dict[str, FactorEvidence]],
+) -> list[dict[str, Any]]:
+    """Compare recommended (or lower_estimated_risk) routes across travel modes using actual risk factors."""
+    explanations: list[dict[str, Any]] = []
+    chosen_edges: dict[str, list[str]] = {}
+    chosen_kind: dict[str, str] = {}
+    factor_avgs: dict[str, dict[str, float | None]] = {}
+
+    for m, plan in plans_by_mode.items():
+        if plan is None:
+            continue
+        pref_kind = plan.recommended_alternative or "lower_estimated_risk"
+        cand = plan.routes[pref_kind]
+        chosen_kind[m] = pref_kind
+        chosen_edges[m] = [s.edge_id for s in cand.segments]
+        factor_avgs[m] = _route_factor_averages(chosen_edges[m], evidence_by_edge)
+
+    mode_order = [m for m in ("drive", "two_wheeler", "walk") if m in plans_by_mode]
+    for i, m in enumerate(mode_order):
+        plan = plans_by_mode[m]
+        profile = get_mobility_profile(m)
+        if plan is None:
+            explanations.append(
+                {
+                    "mode": m,
+                    "label": profile.label,
+                    "accessible": False,
+                    "chosen_kind": None,
+                    "edge_ids": [],
+                    "differs_from": [],
+                    "top_weighted_factor": profile.top_factor(),
+                    "primary_reason": f"No accessible route for {profile.short_label} under legal road-access rules.",
+                    "factor_averages": {},
+                }
+            )
+            continue
+
+        differs_from: list[str] = []
+        driver_reasons: list[str] = []
+        my_edges = chosen_edges[m]
+        my_avgs = factor_avgs[m]
+
+        for other in mode_order:
+            if other == m or other not in chosen_edges:
+                continue
+            other_edges = chosen_edges[other]
+            if my_edges != other_edges:
+                other_prof = get_mobility_profile(other)
+                differs_from.append(other)
+                # Find the factor with largest (my_weight - other_weight) or largest hazard reduction
+                best_factor = None
+                best_score = -1.0
+                other_avgs = factor_avgs[other]
+                for f in ("accident_history", "road_surface", "lighting", "weather"):
+                    v_my = my_avgs.get(f)
+                    v_ot = other_avgs.get(f)
+                    if v_my is None or v_ot is None:
+                        continue
+                    diff = v_ot - v_my  # positive means my route has LOWER observed hazard
+                    weighted_gain = diff * profile.factor_weights[f]
+                    if weighted_gain > best_score:
+                        best_score = weighted_gain
+                        best_factor = f
+                if best_factor is not None and best_score > 0.01:
+                    f_label = FACTOR_LABELS.get(best_factor, best_factor)
+                    driver_reasons.append(
+                        f"Differs from {other_prof.short_label}: lower {f_label.lower()} hazard "
+                        f"({my_avgs[best_factor]:.2f} vs {other_avgs[best_factor]:.2f}, "
+                        f"weight {profile.factor_weights[best_factor]:.2f})."
+                    )
+                else:
+                    driver_reasons.append(
+                        f"Differs from {other_prof.short_label} due to road-access rules or speed/risk balance."
+                    )
+
+        if not driver_reasons:
+            top_f = profile.top_factor()
+            driver_reasons.append(
+                f"Same corridor as other accessible mode(s); top weighted factor is "
+                f"{FACTOR_LABELS.get(top_f, top_f)} ({profile.factor_weights[top_f]:.2f})."
+            )
+
+        cand = plan.routes[chosen_kind[m]]
+        explanations.append(
+            {
+                "mode": m,
+                "label": profile.label,
+                "accessible": True,
+                "chosen_kind": chosen_kind[m],
+                "travel_min": cand.travel_min,
+                "distance_km": cand.distance_km,
+                "exposure_risk_min": cand.exposure_risk_min,
+                "evidence_confidence_score": cand.evidence_summary.evidence_confidence_score,
+                "edge_ids": my_edges,
+                "differs_from": differs_from,
+                "top_weighted_factor": profile.top_factor(),
+                "primary_reason": " ".join(driver_reasons),
+                "factor_averages": my_avgs,
+                "is_calibrated": profile.is_calibrated,
+            }
+        )
+
+    return explanations

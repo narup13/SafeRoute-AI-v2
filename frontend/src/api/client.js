@@ -110,6 +110,28 @@ export async function planRoutesV2(payload, signal) {
   return data;
 }
 
+export async function fetchMobilityProfiles() {
+  const response = await fetch(`${API_BASE}/api/v2/routes/profiles`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+export async function compareModesV2(payload, signal) {
+  const response = await fetch(`${API_BASE}/api/v2/routes/compare-modes`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 export function fetchDataStatus() {
   return requestJson("/data/status");
 }

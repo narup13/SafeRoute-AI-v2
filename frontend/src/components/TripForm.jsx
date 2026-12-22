@@ -1,5 +1,29 @@
 import React, { useState } from "react";
-import { CloudRain, Crosshair, MapPin, Navigation } from "lucide-react";
+import { Bike, Car, CloudRain, Crosshair, Footprints, MapPin, Navigation } from "lucide-react";
+
+const VEHICLE_OPTIONS = [
+  {
+    value: "drive",
+    label: "Car",
+    Icon: Car,
+    summary: "Crash-history weight 0.38 · excludes footways & cycleways",
+    note: "Unvalidated heuristic default",
+  },
+  {
+    value: "two_wheeler",
+    label: "Motorcycle",
+    Icon: Bike,
+    summary: "Road-surface weight 0.34 (1.35× penalty) · weather 1.25×",
+    note: "Unvalidated heuristic default",
+  },
+  {
+    value: "walk",
+    label: "Pedestrian",
+    Icon: Footprints,
+    summary: "Lighting weight 0.37 (1.30× night) · excludes motorways & trunk roads",
+    note: "Unvalidated heuristic default",
+  },
+];
 import StatusBanner from "./StatusBanner.jsx";
 import PlaceSearchInput from "./PlaceSearchInput.jsx";
 
@@ -281,21 +305,44 @@ export default function TripForm({
         )}
       </div>
 
-      {/* TRAVEL MODE */}
+      {/* TRAVEL MODE / VEHICLE SELECTOR */}
       <div>
-        <label className="field-label" htmlFor="travel-mode">
+        <span className="field-label" id="travel-mode-label">
           {t.travelMode}
-        </label>
-        <select
-          id="travel-mode"
-          className="select-control"
-          value={travelMode}
-          onChange={(e) => onTravelModeChange(e.target.value)}
+        </span>
+        <div
+          className="vehicle-selector"
+          role="radiogroup"
+          aria-labelledby="travel-mode-label"
         >
-          <option value="drive">{t.modeDrive}</option>
-          <option value="two_wheeler">{t.modeTwoWheeler}</option>
-          <option value="walk">{t.modeWalk}</option>
-        </select>
+          {VEHICLE_OPTIONS.map((opt) => {
+            const VIcon = opt.Icon;
+            const active = travelMode === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={`vehicle-btn ${active ? "active" : ""}`}
+                onClick={() => onTravelModeChange(opt.value)}
+              >
+                <VIcon size={18} aria-hidden="true" />
+                <span>{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {(() => {
+          const activeOpt =
+            VEHICLE_OPTIONS.find((o) => o.value === travelMode) || VEHICLE_OPTIONS[0];
+          return (
+            <div className="profile-hint" role="note">
+              <div>{activeOpt.summary}</div>
+              <div className="profile-hint-tag">{activeOpt.note}</div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* MAXIMUM EXTRA TIME */}
