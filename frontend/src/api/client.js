@@ -362,3 +362,12 @@ export function compareDeparturesV2(payload, signal) {
     signal,
   });
 }
+
+// ---- Phase 6: Emergency Accessibility (v2 API) ----
+export function assessEmergencyAccessV2(payload, signal) {
+  return requestV2("/emergency/assess", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+  });
+}

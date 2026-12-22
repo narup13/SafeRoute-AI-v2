@@ -33,6 +33,7 @@ import ReportForm from "./components/ReportForm.jsx";
 import FacilityPanel from "./components/FacilityPanel.jsx";
 import SourceModal from "./components/SourceModal.jsx";
 import ArrivalRiskPanel from "./components/ArrivalRiskPanel.jsx";
+import EmergencyAccessPanel from "./components/EmergencyAccessPanel.jsx";
 import ModeratorModal from "./components/ModeratorModal.jsx";
 import PrivacyModal from "./components/PrivacyModal.jsx";
 import AuthModal from "./components/AuthModal.jsx";
@@ -547,6 +548,11 @@ export default function App() {
               <ArrivalRiskPanel
                 origin={origin}
                 destination={destination}
+                travelMode={travelMode}
+              />
+
+              <EmergencyAccessPanel
+                selectedRoute={selectedRoute}
                 travelMode={travelMode}
               />
 
