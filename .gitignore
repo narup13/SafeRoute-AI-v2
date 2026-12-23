@@ -11,15 +11,22 @@ env/
 
 # Node / Vite
 node_modules/
+dist/
+build/
 frontend/dist/
 frontend/.vite/
 
-# Environment & secrets
+# Environment & credentials (never commit secrets!)
 .env
-.env.local
-.env.*.local
+.env.*
+.env.txt
+!.env.example
+!frontend/.env.example
 *.key
 *.pem
+
+# Local diagnostic / scratch scripts
+test_db_connection.py
 
 # OSMnx HTTP cache (large temporary responses)
 cache/
@@ -28,32 +35,15 @@ cache/
 data/runtime/
 data/raw/
 *.sqlite
+*.sqlite3
 *.sqlite-wal
 *.sqlite-shm
 *.bak
 *.log
+*.tmp
 
 # OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Local environment and credentials
-.env
-.env.*
-.env.txt
-!.env.example
-
-# Local database diagnostic script
-test_db_connection.py
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-
-# Frontend
-node_modules/
-dist/
-

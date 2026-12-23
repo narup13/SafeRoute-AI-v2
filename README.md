@@ -73,11 +73,39 @@ python -m tests.benchmark_od
 
 ---
 
-## Free Hosting Deployment
+## Free Cloud Deployment (GitHub + Vercel + Render + Supabase)
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step instructions to deploy:
-- **Frontend:** Cloudflare Pages (or Vercel / Netlify) — free HTTPS static hosting.
-- **Backend:** Render (Free Web Service) or Hugging Face Spaces (Docker) — free Python hosting.
+See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md), [DEPLOYMENT_READINESS_REPORT.md](DEPLOYMENT_READINESS_REPORT.md), and [SECURITY_CHECKLIST.md](SECURITY_CHECKLIST.md) for the exact free-tier setup:
+- **Frontend (Vercel Hobby):** Root Directory `frontend`, config in [frontend/vercel.json](frontend/vercel.json), build `npm run build`, output `dist`, env `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- **Backend (Render Free Web Service):** Root Directory *(repo root)*, Blueprint in [render.yaml](render.yaml), build `pip install --no-cache-dir -r backend/requirements.txt`, start `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers`, health check `/api/v1/health`.
+- **Database & Auth:** Supabase Free Tier (PostgreSQL + PostGIS `3.3` + asymmetric `ES256` JWKS Auth).
+
+## Known Limitations
+- Built-in `demo_graph_snapshot.json` is synthetic and illustrative only (`DATA_MODE=demo`).
+- Real Chhatrapati Sambhajinagar OSM exports currently have `0%` `lit`/`surface` tag coverage, so risk recommendations are honestly suppressed until real audit/incident data is added.
+- All scores are deterministic rule-based heuristics (not validated crash probabilities or trained ML predictions).
+- Phase 4 `hazard_reports_v2` currently uses local SQLite until migration `004` is executed and wired to Postgres.
+- No municipal authority integration or guaranteed emergency response.
+
+## Architecture Overview
+```text
+React + Vite + Leaflet (Vercel Hobby)
+        │  HTTPS + Bearer Supabase ES256 JWT
+        ▼
+FastAPI + NetworkX MultiDiGraph (Render Free, 512 MB)
+        ├── Evidence Engine (/api/v2/evidence)
+        ├── Risk-Aware Router (/api/v2/routes)
+        ├── Mobility Profiles (Car / Motorcycle / Pedestrian)
+        ├── Hazard Trust Lifecycle (/api/v2/hazards)
+        ├── Arrival-Time Open-Meteo Forecast (/api/v2/arrival)
+        └── Emergency Accessibility (/api/v2/emergency)
+        │
+        ▼
+Supabase PostgreSQL + PostGIS 3.3 + JWKS Auth (Free Tier)
+```
+
+## Screenshots
+*(Add final deployed screenshots to `docs/screenshots/` before hackathon/public submission.)*
 
 ---
 

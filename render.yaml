@@ -1,18 +1,61 @@
 services:
   - type: web
     name: saferoute-ai-api
-    env: python
+    runtime: python
     plan: free
     region: singapore
-    buildCommand: pip install -r backend/requirements.txt
-    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # IMPORTANT: Keep repo root as rootDir so ../data/fixtures/demo_graph_snapshot.json is accessible.
+    buildCommand: pip install --no-cache-dir -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
     healthCheckPath: /api/v1/health
+    autoDeploy: true
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ENVIRONMENT
+        value: production
       - key: DATA_MODE
         value: demo
       - key: SNAPSHOT_PATH
         value: ../data/fixtures/demo_graph_snapshot.json
+      - key: WALK_SNAPSHOT_PATH
+        value: ../data/runtime/osm_csn_walk.json
+      - key: FACILITIES_PATH
+        value: ../data/runtime/osm_facilities.json
       - key: SQLITE_PATH
-        value: ../data/runtime/saferoute.sqlite
+        value: /tmp/saferoute.sqlite
+      - key: AUTO_RUN_MIGRATIONS
+        value: "false"
+      - key: ALLOW_LEGACY_HS256_JWT
+        value: "false"
+      - key: ENABLE_BREAK_GLASS_KEY
+        value: "false"
+      - key: ENABLE_LIVE_WEATHER
+        value: "true"
+      - key: WEATHER_CACHE_TTL_SEC
+        value: "5400"
+      - key: ENABLE_EXTERNAL_GEOCODING
+        value: "true"
+      - key: SUPABASE_JWT_AUDIENCE
+        value: authenticated
+      - key: SUPABASE_JWKS_CACHE_TTL_SEC
+        value: "600"
+      # Set these securely inside the Render Dashboard (sync: false keeps them out of Git):
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
       - key: CORS_ORIGINS
-        value: http://localhost:5173
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

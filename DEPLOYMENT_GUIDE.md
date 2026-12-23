@@ -1,91 +1,89 @@
-# Deployment Guide — SafeRoute AI v2.0
+# Deployment Guide — SafeRoute AI v2.0 (GitHub + Vercel + Render + Supabase)
 
-**Architecture:** React/Vite SPA (Cloudflare Pages / Vercel / Netlify) + FastAPI Docker/Python Backend (Render / Hugging Face Spaces) + Supabase (Auth + PostgreSQL + PostGIS).
+**Target Free-Tier Stack:**
+- **Source Code:** GitHub (push `feature/v2-evidence-aware-routing` first; merge to `main` only after review)
+- **Frontend:** Vercel Hobby (React + Vite SPA)
+- **Backend:** Render Free Web Service (FastAPI + Uvicorn)
+- **Database & Auth:** Supabase Free Tier (PostgreSQL + PostGIS `3.3` + asymmetric `ES256` JWKS Auth)
 
 ---
 
-## 1. Prerequisites
-- Python `3.12` (local dev verified on Python `3.15.3`)
-- Node.js `20+`
-- Free-tier [Supabase](https://supabase.com/) project (Auth + PostgreSQL + PostGIS)
-- Free-tier [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) sitekey & secret (optional for local dev; required for public launch)
+## 1. Exact Configuration Derived From Actual Source Code
 
-## 2. Supabase Database Setup & Migrations
-1. Enable the `postgis` extension in Supabase SQL Editor (`CREATE EXTENSION IF NOT EXISTS postgis;`).
-2. Run migrations **in order** (review each file before executing!):
-   1. `backend/migrations/001_postgis_hazard_reports.sql`
-   2. `backend/migrations/002_users_and_roles.sql`
-   3. `backend/migrations/003_road_segment_evidence.sql` *(preview — approve before running)*
-   4. `backend/migrations/004_hazard_trust_and_verification.sql` *(preview — approve before running)*
-3. **Important URI escaping:** If your Supabase DB password contains `@`, `#`, `%`, `/`, or `:`, **URL-encode** them in `DATABASE_URL` (e.g., replace `@` with `%40`). Only **one** literal `@` should appear right before the host.
-4. **Supabase Auth:** Enable Email/Password auth, set Site URL and Redirect URLs to your deployed frontend HTTPS URL, and enable CAPTCHA protection using Cloudflare Turnstile.
-5. **Promote first Admin** (run in Supabase SQL Editor after signing up):
-   ```sql
-   UPDATE public.user_profiles SET role = 'admin' WHERE id = '<AUTH_USER_UUID>';
-   ```
+### FastAPI Backend Entry Point
+- **Module / app:** `backend/app/main.py` → `app` (`app.main:app`)
+- **Health endpoint:** `GET /api/v1/health` (lightweight JSON response with graph readiness & node/edge counts)
+- **Binding:** `--host 0.0.0.0 --port $PORT --proxy-headers`
 
-## 3. Environment Variables
-### Backend (`.env` locally, host secrets in production)
-```env
-ENVIRONMENT=production
-DATABASE_URL=postgresql://postgres.<ref>:<url_encoded_password>@<host>:5432/postgres
-AUTO_RUN_MIGRATIONS=false
-SUPABASE_URL=https://<project>.supabase.co
-SUPABASE_JWT_AUDIENCE=authenticated
-# Leave SUPABASE_JWT_SECRET blank for strict asymmetric ES256/RS256 JWKS verification
-SUPABASE_JWT_SECRET=
-ENABLE_BREAK_GLASS_KEY=false
-CORS_ORIGINS=https://your-frontend.pages.dev
-ENABLE_LIVE_WEATHER=true
-SNAPSHOT_PATH=../data/runtime/osm_csn_drive.json
-WALK_SNAPSHOT_PATH=../data/runtime/osm_csn_walk.json
-TURNSTILE_SECRET_KEY=<live_turnstile_secret>
-# Optional distributed rate limiting & error tracking:
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
-SENTRY_DSN=
-```
-### Frontend (`frontend/.env` locally, build env in Cloudflare/Vercel)
-```env
-VITE_API_BASE_URL=https://your-backend.onrender.com
-VITE_SUPABASE_URL=https://<project>.supabase.co
-VITE_SUPABASE_ANON_KEY=<supabase_anon_key>
-VITE_TURNSTILE_SITE_KEY=<live_turnstile_site_key>
-VITE_TILE_URL=https://tile.openstreetmap.org/{z}/{x}/{y}.png
-```
+### Render Free Web Service (`render.yaml`)
+> **Critical:** Keep the **repository root** as Render's Root Directory (do **NOT** set Root Directory to `backend`) because `backend/app/main.py` loads `../data/fixtures/demo_graph_snapshot.json` outside `backend/`.
 
-## 4. Local Startup (Windows)
-```powershell
-powershell -ExecutionPolicy Bypass -File d:\SafeRouteAI\start_dev.ps1
-```
-- Backend: `http://127.0.0.1:8000` (`GET /api/v1/health`, `/docs`)
-- Frontend: `http://localhost:5173`
+| Setting | Exact Value |
+|---|---|
+| **Blueprint file** | [render.yaml](render.yaml) |
+| **Runtime** | Python `3.12.7` |
+| **Plan** | `free` (`512 MB` RAM) |
+| **Root Directory** | *(blank — repository root)* |
+| **Build Command** | `pip install --no-cache-dir -r backend/requirements.txt` |
+| **Start Command** | `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers` |
+| **Health Check Path** | `/api/v1/health` |
 
-## 5. Free Hosting Deployment
-### Backend (Render Free Web Service)
-- Root directory: `backend`
-- Build command: `pip install -r requirements.lock` (or `requirements.txt`)
-- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Health check path: `/api/v1/health`
+#### Render Environment Variables
+| Key | Value / Source | Notes |
+|---|---|---|
+| `PYTHON_VERSION` | `3.12.7` | Set in `render.yaml` |
+| `ENVIRONMENT` | `production` | Enforces HTTPS JWKS, disables localhost CORS fallback, blocks Turnstile test keys |
+| `DATA_MODE` | `demo` | Set `observed` only when serving a real OSM graph with real evidence |
+| `SNAPSHOT_PATH` | `../data/fixtures/demo_graph_snapshot.json` | Tracked in Git (`data/runtime/` is gitignored) |
+| `WALK_SNAPSHOT_PATH` | `../data/runtime/osm_csn_walk.json` | Optional; gracefully skipped if absent |
+| `FACILITIES_PATH` | `../data/runtime/osm_facilities.json` | Optional; gracefully falls back to snapshot facilities if absent |
+| `SQLITE_PATH` | `/tmp/saferoute.sqlite` | Ephemeral fallback only; persistent user/v1 data lives in Supabase PostgreSQL |
+| `AUTO_RUN_MIGRATIONS` | `"false"` | Run SQL migrations deliberately via Supabase SQL Editor |
+| `ALLOW_LEGACY_HS256_JWT` | `"false"` | **Keep `false`** — blocks compromised legacy HS256 secrets |
+| `ENABLE_BREAK_GLASS_KEY` | `"false"` | **Keep `false`** — admin auth uses Supabase RBAC |
+| `SUPABASE_JWT_AUDIENCE` | `authenticated` | Matches Supabase access token `aud` |
+| `SUPABASE_JWKS_CACHE_TTL_SEC` | `600` | 10-min cache with 60s rotation cooldown refresh |
+| `DATABASE_URL` | *(Render Dashboard secret)* | Supabase **Session Pooler** URI (port `5432`), URL-encode special password chars (`@` → `%40`) |
+| `SUPABASE_URL` | *(Render Dashboard secret)* | `https://<project-ref>.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | *(Render Dashboard secret)* | Optional backend reference (`sb_publishable_...`) |
+| `SUPABASE_SECRET_KEY` | *(Render Dashboard secret)* | Backend-only (`sb_secret_...`), **NEVER** set in Vercel |
+| `CORS_ORIGINS` | *(Render Dashboard)* | Exact Vercel HTTPS URL, e.g. `https://saferoute-ai.vercel.app` (no trailing slash, no `*`) |
+| `TURNSTILE_SECRET_KEY` | *(Render Dashboard secret)* | Live Cloudflare Turnstile secret (optional until enabled) |
+| `UPSTASH_REDIS_REST_URL` | *(Optional)* | Distributed rate limiting across restarts |
+| `UPSTASH_REDIS_REST_TOKEN` | *(Optional)* | Distributed rate limiting token |
+| `SENTRY_DSN` | *(Optional)* | Error tracking (`send_default_pii=False`) |
 
-### Frontend (Cloudflare Pages / Vercel)
-- Root directory: `frontend`
-- Build command: `npm ci && npm run build`
-- Output directory: `dist`
-- Configure SPA fallback (`_redirects` / `vercel.json`).
+### Vercel Hobby Frontend ([frontend/vercel.json](frontend/vercel.json))
+| Setting | Exact Value |
+|---|---|
+| **Framework Preset** | Vite |
+| **Root Directory** | `frontend` |
+| **Install Command** | `npm ci` |
+| **Build Command** | `npm run build` |
+| **Output Directory** | `dist` |
 
-## 6. Rollback Procedures
-- **Application rollback:**
-  - `git revert <commit>` or deploy previous container/tag.
-  - Per-phase commits on `feature/v2-evidence-aware-routing`:
-    - Phase 6: `6d3d87e`
-    - Phase 5: `8202580`
-    - Phase 4: `635a703`
-    - Phase 3: `c990286`
-    - Phase 2: `66b27a6`
-    - Phase 1 (Evidence Engine): `e160d00`
-    - Foundation fixes: `561259e`
-- **Database rollback (only if executed):**
-  1. `backend/migrations/004_hazard_trust_and_verification_rollback.sql`
-  2. `backend/migrations/003_road_segment_evidence_rollback.sql`
-  3. `backend/migrations/002_users_and_roles_rollback.sql`
+#### Vercel Environment Variables
+| Key | Value | Notes |
+|---|---|---|
+| `VITE_API_BASE_URL` | `https://<your-render-service>.onrender.com` | **No trailing slash** |
+| `VITE_SUPABASE_URL` | `https://<project-ref>.supabase.co` | Public project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...` | Public key only (**NEVER** `sb_secret_...`) |
+| `VITE_TURNSTILE_SITE_KEY` | *(Optional)* | Public Cloudflare Turnstile site key |
+| `VITE_TILE_URL` | *(Optional)* | Defaults to `https://tile.openstreetmap.org/{z}/{x}/{y}.png` |
+
+---
+
+## 2. Step-by-Step Deployment Sequence
+1. **GitHub:** Review `git status`, verify no `.env` / `.env.txt` / `.sqlite` files are staged, push branch `feature/v2-evidence-aware-routing`, and merge to `main` only after PR review.
+2. **Supabase:**
+   - Ensure migrations `001` and `002` are applied (already verified live).
+   - Review and approve `003_road_segment_evidence.sql` and `004_hazard_trust_and_verification.sql` before running them in SQL Editor.
+   - Complete key rotation: keep `ES256` active, revoke legacy HS256 secret, create `sb_publishable_` / `sb_secret_` keys, and add your Vercel HTTPS URL to **Authentication → URL Configuration → Redirect URLs**.
+3. **Render:** Connect GitHub repo → **New Blueprint** (reads `render.yaml`) → fill `sync: false` secrets → deploy → verify `https://<render-url>/api/v1/health` returns `200 ok`.
+4. **Vercel:** Import GitHub repo → set Root Directory to `frontend` → set the 3 required `VITE_*` env vars → deploy.
+5. **Finish CORS:** Copy the live Vercel URL into Render's `CORS_ORIGINS` env var and trigger one Render restart.
+6. **Smoke Test:** Verify route comparison (guest), sign in / profile (`/api/v1/me`), sign out, weather, and facilities (`112` SOS).
+
+## 3. Rollback Procedures
+- **Backend / Frontend:** Roll back to the previous deployment in Render / Vercel dashboard, or run `git revert <commit>`.
+- **Database (only if migrations were executed):** Run the matching `*_rollback.sql` script in `backend/migrations/`.

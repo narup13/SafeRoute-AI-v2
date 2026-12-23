@@ -43,9 +43,12 @@ async def lifespan(app: FastAPI):
         except ImportError:
             logger.warning("SENTRY_DSN is set but sentry-sdk is not installed.")
 
-    # Warn if wildcard CORS is used in production
-    if settings.environment.lower() == "production" and "*" in settings.cors_origins:
-        logger.warning("SECURITY WARNING: Wildcard '*' CORS origin is configured in production!")
+    # Warn if CORS is wildcard or empty in production
+    if settings.environment.lower() == "production":
+        if "*" in settings.cors_origins:
+            logger.warning("SECURITY WARNING: Wildcard '*' CORS origin is configured in production!")
+        elif not settings.cors_origins:
+            logger.warning("CONFIG WARNING: CORS_ORIGINS is empty in production; browser requests will be blocked.")
 
     # Warn if deprecated legacy HS256 secret is still present or explicitly enabled
     if settings.supabase_jwt_secret.strip():
