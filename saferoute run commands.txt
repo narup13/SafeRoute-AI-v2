@@ -1,0 +1,6 @@
+cd d:\SafeRouteAI\frontend
+npm run dev
+
+cd d:\SafeRouteAI\backend
+$env:SNAPSHOT_PATH = "..\data\runtime\osm_csn_drive.json"
+ .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
