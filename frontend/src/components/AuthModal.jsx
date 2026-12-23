@@ -25,6 +25,9 @@ export default function AuthModal({ onClose, onSelectSavedLocation }) {
     profile,
     role,
     accessToken,
+    authNotice,
+    clearAuthNotice,
+    getValidAccessToken,
     passwordRecovery,
     signIn,
     signUp,
@@ -71,14 +74,37 @@ export default function AuthModal({ onClose, onSelectSavedLocation }) {
 
   useEffect(() => {
     if (!accessToken) return;
-    if (accountTab === "contacts") {
-      fetchMyContacts(accessToken).then(setContacts).catch(() => {});
-    } else if (accountTab === "locations") {
-      fetchMyLocations(accessToken).then(setLocations).catch(() => {});
-    } else if (accountTab === "reports") {
-      fetchMyReports(accessToken).then(setMyReports).catch(() => {});
-    }
-  }, [accessToken, accountTab]);
+    let active = true;
+    const run = async () => {
+      const token = (getValidAccessToken ? await getValidAccessToken() : accessToken) || accessToken;
+      if (!token || !active) return;
+      try {
+        if (accountTab === "contacts") {
+          const rows = await fetchMyContacts(token);
+          if (active) setContacts(rows);
+        } else if (accountTab === "locations") {
+          const rows = await fetchMyLocations(token);
+          if (active) setLocations(rows);
+        } else if (accountTab === "reports") {
+          const rows = await fetchMyReports(token);
+          if (active) setMyReports(rows);
+        }
+      } catch (err) {
+        if (!active) return;
+        if (err?.status === 401) {
+          setError("Your session expired. Please sign in again.");
+        } else if (err?.status === 403) {
+          setError("Access denied.");
+        } else {
+          setError(err.message || "Could not load account data.");
+        }
+      }
+    };
+    run();
+    return () => {
+      active = false;
+    };
+  }, [accessToken, accountTab, getValidAccessToken]);
 
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
@@ -176,6 +202,20 @@ export default function AuthModal({ onClose, onSelectSavedLocation }) {
             tone="amber"
             title="Supabase Auth not configured locally"
             message="Guest route comparison works normally. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env to enable login, registration, and synced personal data."
+          />
+        )}
+
+        {authNotice && !error && (
+          <StatusBanner
+            tone="amber"
+            message={authNotice}
+            action={
+              clearAuthNotice ? (
+                <button type="button" className="btn btn-secondary btn-sm" onClick={clearAuthNotice}>
+                  Dismiss
+                </button>
+              ) : null
+            }
           />
         )}
 

@@ -16,7 +16,7 @@ import StatusBanner from "./StatusBanner.jsx";
  * Optional break-glass token fallback is provided for local CLI testing only (memory-only).
  */
 export default function ModeratorModal({ onClose, onSnapshotPublished }) {
-  const { accessToken, isModeratorOrAdmin, role } = useAuth();
+  const { loading: authLoading, accessToken, isModeratorOrAdmin, role, getValidAccessToken } = useAuth();
   const [manualToken, setManualToken] = useState("");
   const [showBreakGlass, setShowBreakGlass] = useState(false);
   const [statusFilter, setStatusFilter] = useState("pending_review");
@@ -41,22 +41,32 @@ export default function ModeratorModal({ onClose, onSnapshotPublished }) {
   }, [onClose]);
 
   const loadQueue = async (authToken = effectiveToken, filter = statusFilter) => {
-    if (!authToken) {
-      setError("Sign in as an Admin/Moderator account (or enter break-glass MODERATOR_API_KEY).");
+    let tokenToUse = authToken;
+    if (isModeratorOrAdmin && getValidAccessToken && !manualToken.trim()) {
+      const fresh = await getValidAccessToken();
+      if (fresh) tokenToUse = fresh;
+    }
+    if (!tokenToUse) {
+      setError("Sign in as an Admin/Moderator account to review reports.");
+      setUnlocked(false);
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      const [list, v2Data] = await Promise.all([
-        fetchAdminReports(authToken, filter),
-        fetchAdminHazardsV2(authToken, v2StatusFilter).catch(() => ({ hazards: [] })),
-      ]);
+      const list = await fetchAdminReports(tokenToUse, filter);
+      const v2Data = await fetchAdminHazardsV2(tokenToUse, v2StatusFilter);
       setReports(Array.isArray(list) ? list : []);
       setV2Hazards(Array.isArray(v2Data?.hazards) ? v2Data.hazards : []);
       setUnlocked(true);
     } catch (err) {
-      setError(err.message || "Authentication or role verification failed.");
+      if (err?.status === 401) {
+        setError("Your session expired or signing key changed. Please sign in again.");
+      } else if (err?.status === 403) {
+        setError("Access denied. This account does not have moderator or admin permissions.");
+      } else {
+        setError(err.message || "Authentication or role verification failed.");
+      }
       setUnlocked(false);
     } finally {
       setLoading(false);
@@ -78,11 +88,11 @@ export default function ModeratorModal({ onClose, onSnapshotPublished }) {
   };
 
   useEffect(() => {
-    if (isModeratorOrAdmin && accessToken) {
+    if (!authLoading && isModeratorOrAdmin && accessToken) {
       loadQueue(accessToken, statusFilter);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isModeratorOrAdmin, accessToken]);
+  }, [authLoading, isModeratorOrAdmin, accessToken]);
 
   const handleReview = async (reportId, action) => {
     setError(null);

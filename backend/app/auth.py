@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import logging
 import secrets
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -29,6 +30,8 @@ logger = logging.getLogger("saferoute.auth")
 
 ASYMMETRIC_ALGS: tuple[str, ...] = ("ES256", "RS256")
 _JWKS_CACHE: dict[str, PyJWKClient] = {}
+_JWKS_LAST_FORCED_REFRESH: dict[str, float] = {}
+_JWKS_REFRESH_COOLDOWN_SEC: float = 60.0
 
 
 @dataclass(frozen=True)
@@ -87,6 +90,7 @@ def _get_jwks_client(settings) -> PyJWKClient | None:
 def clear_jwks_cache() -> None:
     """Clear cached PyJWKClient instances (useful for tests or key-rotation tooling)."""
     _JWKS_CACHE.clear()
+    _JWKS_LAST_FORCED_REFRESH.clear()
 
 
 def is_supabase_auth_configured(settings=None) -> bool:
@@ -170,10 +174,34 @@ def decode_and_verify_supabase_jwt(token: str, settings=None) -> dict[str, Any]:
                     },
                 ) from exc
             except PyJWKClientError as exc:
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail={"code": "UNKNOWN_KEY_ID", "message": "Token signing key (kid) is not recognized."},
-                ) from exc
+                # Key rotation recovery: force-refresh JWKS at most once per cooldown window
+                # before rejecting an unrecognized kid (prevents DoS amplification).
+                jwks_url = _get_jwks_url(s)
+                now_mono = time.monotonic()
+                last_ref = _JWKS_LAST_FORCED_REFRESH.get(jwks_url, 0.0)
+                if jwks_url and hasattr(jwks, "get_jwk_set") and (now_mono - last_ref) >= _JWKS_REFRESH_COOLDOWN_SEC:
+                    _JWKS_LAST_FORCED_REFRESH[jwks_url] = now_mono
+                    try:
+                        jwks.get_jwk_set(refresh=True)
+                        signing_key = jwks.get_signing_key_from_jwt(token)
+                    except PyJWKClientConnectionError as conn_exc:
+                        raise HTTPException(
+                            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail={
+                                "code": "JWKS_UNAVAILABLE",
+                                "message": "Authentication signing keys are temporarily unavailable. Please retry.",
+                            },
+                        ) from conn_exc
+                    except PyJWKClientError:
+                        raise HTTPException(
+                            status_code=status.HTTP_401_UNAUTHORIZED,
+                            detail={"code": "UNKNOWN_KEY_ID", "message": "Token signing key (kid) is not recognized."},
+                        ) from exc
+                else:
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail={"code": "UNKNOWN_KEY_ID", "message": "Token signing key (kid) is not recognized."},
+                    ) from exc
 
             # Guard against algorithm confusion if the JWK advertises a specific alg
             jwk_alg = str(getattr(signing_key, "algorithm_name", "") or "").upper()

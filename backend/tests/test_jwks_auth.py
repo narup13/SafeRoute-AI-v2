@@ -235,3 +235,57 @@ def test_jwk_algorithm_confusion_rejected(monkeypatch, tmp_path):
         r = client.get("/api/v1/me", headers={"Authorization": f"Bearer {tok}"})
         assert r.status_code == 401
         assert r.json()["error"]["code"] == "INVALID_TOKEN_ALG"
+
+
+def test_jwks_key_rotation_refresh_and_rbac_status_codes(monkeypatch, tmp_path):
+    """Covers key rotation refresh (unknown kid), guest 401, user 403, admin 200, expired 401, refresh 200."""
+    _configure_jwks_only(monkeypatch, tmp_path)
+    old_priv, old_pub = _make_ec_keypair()
+    new_priv, new_pub = _make_ec_keypair()
+
+    class _RotatingJWKSClient:
+        def __init__(self):
+            self.keys = {"old-kid": old_pub}
+            self.refreshed = 0
+
+        def get_jwk_set(self, refresh=False):
+            if refresh:
+                self.refreshed += 1
+                self.keys["new-kid"] = new_pub
+
+        def get_signing_key_from_jwt(self, token: str):
+            kid = jwt.get_unverified_header(token).get("kid")
+            if kid not in self.keys:
+                raise PyJWKClientError(f"Unknown kid={kid}")
+            return SimpleNamespace(key=self.keys[kid], algorithm_name="ES256")
+
+    rot_client = _RotatingJWKSClient()
+    monkeypatch.setattr(auth_mod, "_get_jwks_client", lambda _s: rot_client)
+
+    with TestClient(app) as client:
+        # Guest accessing protected endpoints -> 401
+        assert client.get("/api/v1/me").status_code == 401
+        assert client.get("/api/v1/admin/reports").status_code == 401
+
+        # Expired token -> 401 TOKEN_EXPIRED
+        exp_tok = _sign_asym(old_priv, "ES256", "old-kid", sub="usr-rot", exp_offset=-60)
+        r_exp = client.get("/api/v1/me", headers={"Authorization": f"Bearer {exp_tok}"})
+        assert r_exp.status_code == 401
+        assert r_exp.json()["error"]["code"] == "TOKEN_EXPIRED"
+
+        # Rotated key (unknown kid triggers single refresh) -> 200 OK
+        fresh_tok = _sign_asym(new_priv, "ES256", "new-kid", sub="usr-rot")
+        r_ok = client.get("/api/v1/me", headers={"Authorization": f"Bearer {fresh_tok}"})
+        assert r_ok.status_code == 200
+        assert rot_client.refreshed == 1
+
+        # Normal user attempting admin access -> 403 FORBIDDEN (NOT 401!)
+        r_forb = client.get("/api/v1/admin/reports", headers={"Authorization": f"Bearer {fresh_tok}"})
+        assert r_forb.status_code == 403
+
+        # Promote to admin in DB -> 200 OK
+        with app.state.db._connect() as conn:
+            conn.execute("UPDATE user_profiles SET role='admin' WHERE id=?", ("usr-rot",))
+            conn.commit()
+        r_adm = client.get("/api/v1/admin/reports", headers={"Authorization": f"Bearer {fresh_tok}"})
+        assert r_adm.status_code == 200
