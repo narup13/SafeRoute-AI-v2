@@ -21,11 +21,10 @@ import argparse
 import csv
 import json
 import math
+import statistics
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-
-import numpy as np
 
 FEATURES = ("accident_history", "road_surface", "lighting", "weather")
 FORBIDDEN_TOKENS = ("income", "religion", "caste", "ethnicity", "race", "gender", "age_group", "literacy")
@@ -37,52 +36,85 @@ BASELINE_WEIGHTS = {
 }
 
 
-def sigmoid(z: np.ndarray) -> np.ndarray:
-    z_clip = np.clip(z, -20.0, 20.0)
-    return 1.0 / (1.0 + np.exp(-z_clip))
+def _dot(a: list[float], b: list[float]) -> float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def _quantile(values: list[float], q: float) -> float:
+    """Linear-interpolated quantile matching NumPy's default method."""
+    if not values:
+        return 0.0
+    s = sorted(values)
+    pos = (len(s) - 1) * q
+    lo = int(math.floor(pos))
+    hi = int(math.ceil(pos))
+    if lo == hi:
+        return float(s[lo])
+    frac = pos - lo
+    return float(s[lo] + (s[hi] - s[lo]) * frac)
+
+
+def sigmoid(z: float) -> float:
+    z_clip = max(-20.0, min(20.0, z))
+    return 1.0 / (1.0 + math.exp(-z_clip))
 
 
 def fit_logistic_l2(
-    x_train: np.ndarray,
-    y_train: np.ndarray,
+    x_train: list[list[float]],
+    y_train: list[float],
     *,
     lr: float = 0.25,
     steps: int = 800,
     l2: float = 0.05,
-) -> tuple[np.ndarray, float]:
+) -> tuple[list[float], float]:
     """Train non-negative-prior L2-regularized logistic regression via gradient descent."""
-    n, d = x_train.shape
-    w = np.full(d, 0.5, dtype=float)
+    n = len(x_train)
+    d = len(FEATURES) if n == 0 else len(x_train[0])
+    w = [0.5] * d
     b = 0.0
+    denom = float(max(1, n))
     for _ in range(steps):
-        p = sigmoid(x_train @ w + b)
-        err = p - y_train
-        grad_w = (x_train.T @ err) / max(1, n) + l2 * w
-        grad_b = float(np.mean(err))
-        w = w - lr * grad_w
-        b = b - lr * grad_b
+        grad_w = [0.0] * d
+        grad_b = 0.0
+        for xi, yi in zip(x_train, y_train):
+            p = sigmoid(_dot(xi, w) + b)
+            err = p - yi
+            for j in range(d):
+                grad_w[j] += xi[j] * err
+            grad_b += err
+        for j in range(d):
+            gw = grad_w[j] / denom + l2 * w[j]
+            w[j] -= lr * gw
+        b -= lr * (grad_b / denom)
     return (w, float(b))
 
 
-def brier_score(y_true: np.ndarray, y_prob: np.ndarray) -> float:
-    return float(np.mean((y_prob - y_true) ** 2)) if len(y_true) > 0 else 0.25
+def brier_score(y_true: list[float], y_prob: list[float]) -> float:
+    if not y_true:
+        return 0.25
+    return float(sum((p - y) ** 2 for y, p in zip(y_true, y_prob)) / len(y_true))
 
 
-def roc_auc(y_true: np.ndarray, y_prob: np.ndarray) -> float | None:
-    pos = y_prob[y_true == 1]
-    neg = y_prob[y_true == 0]
-    if len(pos) == 0 or len(neg) == 0:
+def roc_auc(y_true: list[float], y_prob: list[float]) -> float | None:
+    pos = [p for y, p in zip(y_true, y_prob) if y == 1.0]
+    neg = [p for y, p in zip(y_true, y_prob) if y == 0.0]
+    if not pos or not neg:
         return None
     wins = 0.0
     for p in pos:
-        wins += float(np.sum(p > neg)) + 0.5 * float(np.sum(p == neg))
+        for n_val in neg:
+            if p > n_val:
+                wins += 1.0
+            elif p == n_val:
+                wins += 0.5
     return round(wins / (len(pos) * len(neg)), 4)
 
 
-def weights_from_coeffs(raw_w: np.ndarray) -> dict[str, float]:
+def weights_from_coeffs(raw_w: list[float]) -> dict[str, float]:
     """Convert non-negative feature coefficients into normalized CARRE weights summing to 1.0."""
-    pos_w = np.maximum(0.05, raw_w)
-    norm = pos_w / float(np.sum(pos_w))
+    pos_w = [max(0.05, v) for v in raw_w]
+    total = float(sum(pos_w))
+    norm = [v / total for v in pos_w]
     rounded = {f: round(float(norm[i]), 4) for i, f in enumerate(FEATURES)}
     # Ensure exact sum == 1.0000
     diff = round(1.0 - sum(rounded.values()), 4)
@@ -95,8 +127,8 @@ def compute_geographic_audit(rows: list[dict[str, Any]]) -> dict[str, Any]:
         return {"quadrants": {}, "max_missingness_gap_pct": 0.0}
     lats = [r["lat"] for r in rows]
     lons = [r["lon"] for r in rows]
-    mid_lat = float(np.median(lats))
-    mid_lon = float(np.median(lons))
+    mid_lat = float(statistics.median(lats))
+    mid_lon = float(statistics.median(lons))
 
     quads: dict[str, list[dict[str, Any]]] = {"NW": [], "NE": [], "SW": [], "SE": []}
     for r in rows:
@@ -184,34 +216,38 @@ def train_and_evaluate(
     if len(rows) < 20:
         raise SystemExit(f"Need at least 20 labeled rows to run holdout evaluation (got {len(rows)}).")
 
-    x_all = np.array([r["features"] for r in rows], dtype=float)
-    y_all = np.array([r["label"] for r in rows], dtype=float)
-    lons = np.array([r["lon"] for r in rows], dtype=float)
+    x_all = [r["features"] for r in rows]
+    y_all = [float(r["label"]) for r in rows]
+    lons = [float(r["lon"]) for r in rows]
 
     # 1. Spatial holdout (West 70% train -> East 30% test)
-    lon_cutoff = float(np.quantile(lons, 0.70))
-    sp_train = lons <= lon_cutoff
-    sp_test = ~sp_train
-    if np.sum(sp_test) < 5 or np.sum(sp_train) < 10:
-        sp_train = np.arange(len(rows)) < int(len(rows) * 0.7)
-        sp_test = ~sp_train
+    lon_cutoff = _quantile(lons, 0.70)
+    sp_train_idx = [i for i, lon in enumerate(lons) if lon <= lon_cutoff]
+    sp_test_idx = [i for i, lon in enumerate(lons) if lon > lon_cutoff]
+    if len(sp_test_idx) < 5 or len(sp_train_idx) < 10:
+        cut_sp = int(len(rows) * 0.7)
+        sp_train_idx = list(range(cut_sp))
+        sp_test_idx = list(range(cut_sp, len(rows)))
 
-    w_sp, b_sp = fit_logistic_l2(x_all[sp_train], y_all[sp_train])
-    p_sp = sigmoid(x_all[sp_test] @ w_sp + b_sp)
-    sp_brier = round(brier_score(y_all[sp_test], p_sp), 4)
-    sp_auc = roc_auc(y_all[sp_test], p_sp)
-    base_probs_sp = x_all[sp_test] @ np.array([BASELINE_WEIGHTS[f] for f in FEATURES])
-    sp_base_brier = round(brier_score(y_all[sp_test], base_probs_sp), 4)
+    w_sp, b_sp = fit_logistic_l2([x_all[i] for i in sp_train_idx], [y_all[i] for i in sp_train_idx])
+    p_sp = [sigmoid(_dot(x_all[i], w_sp) + b_sp) for i in sp_test_idx]
+    y_sp_test = [y_all[i] for i in sp_test_idx]
+    sp_brier = round(brier_score(y_sp_test, p_sp), 4)
+    sp_auc = roc_auc(y_sp_test, p_sp)
+    base_w_vec = [BASELINE_WEIGHTS[f] for f in FEATURES]
+    base_probs_sp = [_dot(x_all[i], base_w_vec) for i in sp_test_idx]
+    sp_base_brier = round(brier_score(y_sp_test, base_probs_sp), 4)
 
     # 2. Temporal holdout (earliest 70% train -> latest 30% test)
     order = sorted(range(len(rows)), key=lambda i: rows[i]["observed_at"])
     cut = int(len(order) * 0.70)
     tm_train_idx = order[:cut]
     tm_test_idx = order[cut:]
-    w_tm, b_tm = fit_logistic_l2(x_all[tm_train_idx], y_all[tm_train_idx])
-    p_tm = sigmoid(x_all[tm_test_idx] @ w_tm + b_tm)
-    tm_brier = round(brier_score(y_all[tm_test_idx], p_tm), 4)
-    tm_auc = roc_auc(y_all[tm_test_idx], p_tm)
+    w_tm, b_tm = fit_logistic_l2([x_all[i] for i in tm_train_idx], [y_all[i] for i in tm_train_idx])
+    p_tm = [sigmoid(_dot(x_all[i], w_tm) + b_tm) for i in tm_test_idx]
+    y_tm_test = [y_all[i] for i in tm_test_idx]
+    tm_brier = round(brier_score(y_tm_test, p_tm), 4)
+    tm_auc = roc_auc(y_tm_test, p_tm)
 
     # Final model trained on all rows (always keep baseline fallback if validation gate fails)
     w_full, b_full = fit_logistic_l2(x_all, y_all)
@@ -233,8 +269,8 @@ def train_and_evaluate(
         "intercept": round(b_full, 4),
         "validation": {
             "spatial_holdout": {
-                "train_n": int(np.sum(sp_train)),
-                "test_n": int(np.sum(sp_test)),
+                "train_n": len(sp_train_idx),
+                "test_n": len(sp_test_idx),
                 "brier_score": sp_brier,
                 "baseline_brier_score": sp_base_brier,
                 "roc_auc": sp_auc,

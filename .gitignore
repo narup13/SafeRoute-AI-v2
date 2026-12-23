@@ -47,3 +47,5 @@ data/raw/
 Thumbs.db
 .vscode/
 .idea/
+
+backend/.venv312/
