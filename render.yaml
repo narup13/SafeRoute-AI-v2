@@ -15,13 +15,14 @@ services:
       - key: ENVIRONMENT
         value: production
       - key: DATA_MODE
-        value: demo
+        value: observed
+      # Tracked gzip-compressed real Chhatrapati Sambhajinagar OSM pilot bundle (~1.51 MB total)
       - key: SNAPSHOT_PATH
-        value: ../data/fixtures/demo_graph_snapshot.json
+        value: ../data/pilot/osm_csn_drive.json.gz
       - key: WALK_SNAPSHOT_PATH
-        value: ../data/runtime/osm_csn_walk.json
+        value: ../data/pilot/osm_csn_walk.json.gz
       - key: FACILITIES_PATH
-        value: ../data/runtime/osm_facilities.json
+        value: ../data/pilot/osm_facilities.json.gz
       - key: SQLITE_PATH
         value: /tmp/saferoute.sqlite
       - key: AUTO_RUN_MIGRATIONS

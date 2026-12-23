@@ -662,3 +662,425 @@ class SQLiteHazardTrustStore:
                 (hazard_id,),
             ).fetchall()
             return [dict(r) for r in rows]
+
+
+class PostgresHazardTrustStore:
+    """PostgreSQL + PostGIS persistence for Phase 4 hazard verification lifecycle (migration 004).
+
+    Uses PostGIS geography(Point, 4326) + ST_DWithin for geospatial duplicate detection and
+    enforces UNIQUE(hazard_id, user_id), strict state transitions, and server-side trust scoring.
+    """
+
+    backend = "postgres"
+
+    def __init__(self, database_url: str, expiry_policy: ExpiryPolicy | None = None) -> None:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        self._psycopg = psycopg
+        self._dict_row = dict_row
+        self.database_url = database_url
+        self.policy = expiry_policy or ExpiryPolicy()
+
+    def _connect(self):
+        return self._psycopg.connect(self.database_url, row_factory=self._dict_row)
+
+    def _expire_stale(self, conn, ref: datetime) -> None:
+        rows = conn.execute(
+            "SELECT id, status, expires_at FROM public.hazard_reports_v2 "
+            "WHERE status IN ('pending','verified','disputed') AND expires_at <= %s",
+            (ref,),
+        ).fetchall()
+        for r in rows:
+            conn.execute(
+                "UPDATE public.hazard_reports_v2 "
+                "SET status='expired', trust_score=0.0, provisional_warning=FALSE, updated_at=%s "
+                "WHERE id=%s",
+                (ref, r["id"]),
+            )
+            conn.execute(
+                "INSERT INTO public.hazard_audit_log "
+                "(id, hazard_id, actor_id, action, from_status, to_status, note, created_at) "
+                "VALUES (%s,%s,NULL,'auto_expire',%s,'expired','TTL elapsed',%s)",
+                (f"aud-{uuid.uuid4().hex[:10]}", r["id"], r["status"], ref),
+            )
+
+    def _row_to_dict(self, row: dict[str, Any], *, include_private: bool = False) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "id": str(row["id"]),
+            "type": str(row["type"]),
+            "edge_id": row.get("edge_id"),
+            "location": (
+                {"lat": float(row["lat"]), "lon": float(row["lon"])}
+                if (row.get("lat") is not None and row.get("lon") is not None)
+                else None
+            ),
+            "source_type": str(row.get("source_type", "authenticated_user")),
+            "severity": float(row["severity"]),
+            "status": str(row["status"]),
+            "trust_score": float(row["trust_score"]),
+            "provisional_warning": bool(row.get("provisional_warning", False)),
+            "confirm_count": int(row.get("confirm_count", 0)),
+            "dispute_count": int(row.get("dispute_count", 0)),
+            "duplicate_of": row.get("duplicate_of"),
+            "created_at": str(row["created_at"].isoformat() if hasattr(row["created_at"], "isoformat") else row["created_at"]),
+            "expires_at": str(row["expires_at"].isoformat() if hasattr(row["expires_at"], "isoformat") else row["expires_at"]),
+            "updated_at": str(row["updated_at"].isoformat() if hasattr(row["updated_at"], "isoformat") else row["updated_at"]),
+            "verified": str(row["status"]) == "verified",
+            "municipality_confirmed": False,
+        }
+        if include_private:
+            out["note"] = row.get("note")
+            out["submitted_by"] = str(row["submitted_by"]) if row.get("submitted_by") else None
+            out["reviewer_id"] = str(row["reviewer_id"]) if row.get("reviewer_id") else None
+            out["reviewer_note"] = row.get("reviewer_note")
+            out["reviewed_at"] = (
+                row["reviewed_at"].isoformat()
+                if hasattr(row.get("reviewed_at"), "isoformat")
+                else row.get("reviewed_at")
+            )
+        return out
+
+    def _find_duplicate(
+        self,
+        conn,
+        *,
+        hazard_type: str,
+        edge_id: str | None,
+        lat: float | None,
+        lon: float | None,
+        ref: datetime,
+    ) -> str | None:
+        cutoff = ref - timedelta(hours=self.policy.duplicate_window_hours)
+        if edge_id:
+            row = conn.execute(
+                "SELECT id FROM public.hazard_reports_v2 "
+                "WHERE type=%s AND edge_id=%s AND status IN ('pending','verified','disputed') "
+                "AND created_at >= %s ORDER BY created_at ASC LIMIT 1",
+                (hazard_type, edge_id, cutoff),
+            ).fetchone()
+            if row:
+                return str(row["id"])
+        if lat is not None and lon is not None:
+            row = conn.execute(
+                "SELECT id FROM public.hazard_reports_v2 "
+                "WHERE type=%s AND location IS NOT NULL AND status IN ('pending','verified','disputed') "
+                "AND created_at >= %s "
+                "AND ST_DWithin(location, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s) "
+                "ORDER BY created_at ASC LIMIT 1",
+                (hazard_type, cutoff, lon, lat, float(self.policy.duplicate_radius_m)),
+            ).fetchone()
+            if row:
+                return str(row["id"])
+        return None
+
+    def create_hazard(
+        self,
+        *,
+        hazard_type: str,
+        submitted_by: str,
+        edge_id: str | None = None,
+        lat: float | None = None,
+        lon: float | None = None,
+        note: str | None = None,
+        source_type: str = "authenticated_user",
+        ttl_hours: int | None = None,
+        reference_time: datetime | None = None,
+    ) -> dict[str, Any]:
+        if not edge_id and (lat is None or lon is None):
+            raise HazardStoreError(422, "MISSING_LOCATION", "Provide either edge_id or lat/lon coordinates.")
+        ref = reference_time or datetime.now(timezone.utc)
+        eff_ttl = int(ttl_hours) if ttl_hours is not None else self.policy.ttl_hours_for(hazard_type)
+        if eff_ttl < 1 or eff_ttl > 24 * 90:
+            raise HazardStoreError(422, "INVALID_TTL", "TTL must be between 1 and 2160 hours.")
+        expires = ref + timedelta(hours=eff_ttl)
+        severity = HAZARD_SEVERITY.get(hazard_type, 0.50)
+
+        with self._connect() as conn:
+            self._expire_stale(conn, ref)
+            dup = self._find_duplicate(
+                conn, hazard_type=hazard_type, edge_id=edge_id, lat=lat, lon=lon, ref=ref
+            )
+            trust = compute_trust_score(
+                status="pending",
+                confirm_count=0,
+                dispute_count=0,
+                reporter_authenticated=True,
+                created_at=ref.isoformat(),
+                expires_at=expires.isoformat(),
+                reference_time=ref,
+            )
+            prov = is_provisional_warning(
+                hazard_type=hazard_type,
+                status="pending",
+                trust_score=trust,
+                reporter_authenticated=True,
+                confirm_count=0,
+                expires_at=expires.isoformat(),
+                reference_time=ref,
+            )
+            hid = f"hz-{uuid.uuid4().hex[:10]}"
+            clean_note = note.strip()[:320] if note else None
+            geog_expr = (
+                "ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography"
+                if (lat is not None and lon is not None)
+                else "NULL"
+            )
+            params: list[Any] = [hid, hazard_type, edge_id]
+            if lat is not None and lon is not None:
+                params.extend([lon, lat])
+            params.extend(
+                [
+                    lat, lon, clean_note, source_type, severity, "pending",
+                    trust, prov, 0, 0, dup, submitted_by, ref, expires, ref,
+                ]
+            )
+            conn.execute(
+                f"""
+                INSERT INTO public.hazard_reports_v2 (
+                    id, type, edge_id, location, lat, lon, note, source_type, severity, status,
+                    trust_score, provisional_warning, confirm_count, dispute_count,
+                    duplicate_of, submitted_by, created_at, expires_at, updated_at
+                ) VALUES (%s,%s,%s,{geog_expr},%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                """,
+                params,
+            )
+            conn.execute(
+                "INSERT INTO public.hazard_audit_log "
+                "(id, hazard_id, actor_id, action, from_status, to_status, note, created_at) "
+                "VALUES (%s,%s,%s,'create',NULL,'pending',%s,%s)",
+                (f"aud-{uuid.uuid4().hex[:10]}", hid, submitted_by, f"duplicate_of={dup}" if dup else "initial submission", ref),
+            )
+            row = conn.execute("SELECT * FROM public.hazard_reports_v2 WHERE id=%s", (hid,)).fetchone()
+            conn.commit()
+            return self._row_to_dict(row, include_private=True)
+
+    def confirm_or_dispute(
+        self,
+        *,
+        hazard_id: str,
+        user_id: str,
+        vote: ConfirmationVote,
+        note: str | None = None,
+        reference_time: datetime | None = None,
+    ) -> dict[str, Any]:
+        ref = reference_time or datetime.now(timezone.utc)
+        with self._connect() as conn:
+            self._expire_stale(conn, ref)
+            row = conn.execute("SELECT * FROM public.hazard_reports_v2 WHERE id=%s FOR UPDATE", (hazard_id,)).fetchone()
+            if row is None:
+                raise HazardStoreError(404, "HAZARD_NOT_FOUND", f"Hazard '{hazard_id}' not found.")
+            cur_status: HazardLifecycleStatus = row["status"]
+            if cur_status in ("resolved", "expired"):
+                raise HazardStoreError(409, "INVALID_STATE_TRANSITION", f"Cannot update terminal hazard '{cur_status}'.")
+            if str(row["submitted_by"]) == str(user_id):
+                raise HazardStoreError(403, "SELF_CONFIRMATION_FORBIDDEN", "Reporters cannot confirm/dispute their own report.")
+            exists = conn.execute(
+                "SELECT id FROM public.hazard_confirmations WHERE hazard_id=%s AND user_id=%s",
+                (hazard_id, user_id),
+            ).fetchone()
+            if exists:
+                raise HazardStoreError(409, "ALREADY_CONFIRMED", "Already submitted feedback for this hazard.")
+
+            conn.execute(
+                "INSERT INTO public.hazard_confirmations (id, hazard_id, user_id, vote, note, created_at) "
+                "VALUES (%s,%s,%s,%s,%s,%s)",
+                (f"cnf-{uuid.uuid4().hex[:10]}", hazard_id, user_id, vote, note.strip()[:240] if note else None, ref),
+            )
+            confirms = conn.execute(
+                "SELECT COUNT(*) AS cnt FROM public.hazard_confirmations WHERE hazard_id=%s AND vote='confirm'",
+                (hazard_id,),
+            ).fetchone()["cnt"]
+            disputes = conn.execute(
+                "SELECT COUNT(*) AS cnt FROM public.hazard_confirmations WHERE hazard_id=%s AND vote='dispute'",
+                (hazard_id,),
+            ).fetchone()["cnt"]
+            new_status: HazardLifecycleStatus = cur_status
+            if disputes >= 2 and disputes >= confirms and cur_status in ("pending", "verified"):
+                new_status = "disputed"
+            crt_iso = row["created_at"].isoformat() if hasattr(row["created_at"], "isoformat") else str(row["created_at"])
+            exp_iso = row["expires_at"].isoformat() if hasattr(row["expires_at"], "isoformat") else str(row["expires_at"])
+            trust = compute_trust_score(
+                status=new_status,
+                confirm_count=int(confirms),
+                dispute_count=int(disputes),
+                reporter_authenticated=True,
+                created_at=crt_iso,
+                expires_at=exp_iso,
+                reference_time=ref,
+            )
+            prov = is_provisional_warning(
+                hazard_type=row["type"],
+                status=new_status,
+                trust_score=trust,
+                reporter_authenticated=True,
+                confirm_count=int(confirms),
+                expires_at=exp_iso,
+                reference_time=ref,
+            )
+            conn.execute(
+                "UPDATE public.hazard_reports_v2 "
+                "SET status=%s, trust_score=%s, provisional_warning=%s, confirm_count=%s, dispute_count=%s, updated_at=%s "
+                "WHERE id=%s",
+                (new_status, trust, prov, int(confirms), int(disputes), ref, hazard_id),
+            )
+            conn.execute(
+                "INSERT INTO public.hazard_audit_log "
+                "(id, hazard_id, actor_id, action, from_status, to_status, note, created_at) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+                (f"aud-{uuid.uuid4().hex[:10]}", hazard_id, user_id, f"vote_{vote}", cur_status, new_status, note.strip()[:240] if note else None, ref),
+            )
+            updated = conn.execute("SELECT * FROM public.hazard_reports_v2 WHERE id=%s", (hazard_id,)).fetchone()
+            conn.commit()
+            return self._row_to_dict(updated, include_private=False)
+
+    def transition_status(
+        self,
+        *,
+        hazard_id: str,
+        target_status: HazardLifecycleStatus,
+        reviewer_id: str,
+        reviewer_note: str | None = None,
+        expires_hours: int | None = None,
+        reference_time: datetime | None = None,
+    ) -> dict[str, Any]:
+        ref = reference_time or datetime.now(timezone.utc)
+        with self._connect() as conn:
+            self._expire_stale(conn, ref)
+            row = conn.execute("SELECT * FROM public.hazard_reports_v2 WHERE id=%s FOR UPDATE", (hazard_id,)).fetchone()
+            if row is None:
+                raise HazardStoreError(404, "HAZARD_NOT_FOUND", f"Hazard '{hazard_id}' not found.")
+            cur_status: HazardLifecycleStatus = row["status"]
+            if not is_transition_allowed(cur_status, target_status):
+                raise HazardStoreError(409, "INVALID_STATE_TRANSITION", f"Transition '{cur_status}' -> '{target_status}' not allowed.")
+            new_expires = ref + timedelta(hours=int(expires_hours)) if expires_hours is not None else row["expires_at"]
+            crt_iso = row["created_at"].isoformat() if hasattr(row["created_at"], "isoformat") else str(row["created_at"])
+            exp_iso = new_expires.isoformat() if hasattr(new_expires, "isoformat") else str(new_expires)
+            trust = compute_trust_score(
+                status=target_status,
+                confirm_count=int(row["confirm_count"]),
+                dispute_count=int(row["dispute_count"]),
+                reporter_authenticated=True,
+                created_at=crt_iso,
+                expires_at=exp_iso,
+                reference_time=ref,
+            )
+            prov = is_provisional_warning(
+                hazard_type=row["type"],
+                status=target_status,
+                trust_score=trust,
+                reporter_authenticated=True,
+                confirm_count=int(row["confirm_count"]),
+                expires_at=exp_iso,
+                reference_time=ref,
+            )
+            conn.execute(
+                "UPDATE public.hazard_reports_v2 "
+                "SET status=%s, trust_score=%s, provisional_warning=%s, expires_at=%s, updated_at=%s, "
+                "reviewer_id=%s, reviewer_note=%s, reviewed_at=%s WHERE id=%s",
+                (target_status, trust, prov, new_expires, ref, reviewer_id, reviewer_note.strip()[:320] if reviewer_note else None, ref, hazard_id),
+            )
+            conn.execute(
+                "INSERT INTO public.hazard_audit_log "
+                "(id, hazard_id, actor_id, action, from_status, to_status, note, created_at) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+                (f"aud-{uuid.uuid4().hex[:10]}", hazard_id, reviewer_id, f"moderate_{target_status}", cur_status, target_status, reviewer_note.strip()[:320] if reviewer_note else None, ref),
+            )
+            updated = conn.execute("SELECT * FROM public.hazard_reports_v2 WHERE id=%s", (hazard_id,)).fetchone()
+            conn.commit()
+            return self._row_to_dict(updated, include_private=True)
+
+    def list_hazards(
+        self,
+        *,
+        status: str | None = None,
+        include_private: bool = False,
+        limit: int = 50,
+        reference_time: datetime | None = None,
+    ) -> list[dict[str, Any]]:
+        ref = reference_time or datetime.now(timezone.utc)
+        with self._connect() as conn:
+            self._expire_stale(conn, ref)
+            if status and status != "all":
+                rows = conn.execute(
+                    "SELECT * FROM public.hazard_reports_v2 WHERE status=%s ORDER BY created_at DESC LIMIT %s",
+                    (status, int(limit)),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM public.hazard_reports_v2 ORDER BY created_at DESC LIMIT %s",
+                    (int(limit),),
+                ).fetchall()
+            conn.commit()
+            return [self._row_to_dict(r, include_private=include_private) for r in rows]
+
+    def list_active_for_routing(self, *, reference_time: datetime | None = None) -> list[dict[str, Any]]:
+        ref = reference_time or datetime.now(timezone.utc)
+        with self._connect() as conn:
+            self._expire_stale(conn, ref)
+            rows = conn.execute(
+                "SELECT * FROM public.hazard_reports_v2 "
+                "WHERE status IN ('verified','disputed','pending') ORDER BY updated_at DESC LIMIT 500"
+            ).fetchall()
+            conn.commit()
+            return [self._row_to_dict(r, include_private=False) for r in rows]
+
+    def get_audit_log(self, hazard_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM public.hazard_audit_log WHERE hazard_id=%s ORDER BY created_at ASC",
+                (hazard_id,),
+            ).fetchall()
+            return [
+                {
+                    **dict(r),
+                    "created_at": r["created_at"].isoformat() if hasattr(r["created_at"], "isoformat") else str(r["created_at"]),
+                }
+                for r in rows
+            ]
+
+
+def create_hazard_store(
+    sqlite_path: Path,
+    database_url: str,
+    *,
+    environment: str = "development",
+) -> SQLiteHazardTrustStore | PostgresHazardTrustStore:
+    """Select PostgreSQL/PostGIS when migration 004 is applied; fail fast in production!
+
+    NEVER silently falls back to ephemeral SQLite when ENVIRONMENT=production.
+    """
+    import logging as _logging
+
+    _log = _logging.getLogger("saferoute.hazards")
+    is_prod = environment.strip().lower() == "production"
+    url = (database_url or "").strip()
+
+    if not url:
+        if is_prod:
+            raise RuntimeError(
+                "DATABASE_URL is required in production; refusing ephemeral SQLite fallback for hazard_reports_v2."
+            )
+        return SQLiteHazardTrustStore(sqlite_path)
+
+    import psycopg
+
+    with psycopg.connect(url, connect_timeout=8) as conn:
+        exists = conn.execute("SELECT to_regclass('public.hazard_reports_v2')").fetchone()[0]
+
+    if exists is not None:
+        _log.info("Using persistent PostgresHazardTrustStore (migration 004 active).")
+        return PostgresHazardTrustStore(url)
+
+    if is_prod:
+        raise RuntimeError(
+            "Migration 004 (public.hazard_reports_v2) is NOT applied in PostgreSQL. "
+            "Refusing silent fallback to ephemeral SQLite in production. "
+            "Run backend/migrations/004_hazard_trust_and_verification.sql after review."
+        )
+
+    _log.warning(
+        "Migration 004 (public.hazard_reports_v2) not yet applied in Postgres; "
+        "using local SQLiteHazardTrustStore for development ONLY."
+    )
+    return SQLiteHazardTrustStore(sqlite_path)

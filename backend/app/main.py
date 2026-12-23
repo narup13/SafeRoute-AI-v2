@@ -17,7 +17,7 @@ from app.risk.carre import load_calibrated_weights
 from app.routers import admin, arrival_v2, data, emergency_v2, evidence_v2, facilities, hazards_v2, health, live, me, reports, routes, routes_v2
 from app.services.arrival_risk import OpenMeteoForecastService
 from app.services.emergency_access import EmergencyAccessibilityService
-from app.services.hazard_trust import SQLiteHazardTrustStore
+from app.services.hazard_trust import create_hazard_store
 from app.services.geocode_service import GeocodeService
 from app.services.rate_limit import create_rate_limiter
 from app.services.weather_service import WeatherService
@@ -114,7 +114,11 @@ async def lifespan(app: FastAPI):
         settings.database_url,
         auto_run_migrations=settings.auto_run_migrations,
     )
-    app.state.hazard_store = SQLiteHazardTrustStore(settings.sqlite_path)
+    app.state.hazard_store = create_hazard_store(
+        settings.sqlite_path,
+        settings.database_url,
+        environment=settings.environment,
+    )
     app.state.snapshot_path = settings.snapshot_path
     app.state.active_snapshot_path = settings.snapshot_path
     try:

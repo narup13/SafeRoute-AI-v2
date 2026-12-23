@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -58,11 +59,19 @@ def _extract_osm_tags(edge: dict[str, Any]) -> dict[str, Any]:
     return preserved
 
 
+def _read_json_file(path: Path) -> dict[str, Any]:
+    """Read plain .json or gzip-compressed .json.gz transparently (stdlib only)."""
+    if path.suffix == ".gz" or path.name.endswith(".json.gz"):
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            return json.load(fh)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_snapshot(snapshot_path: Path, facilities_override_path: Path | None = None) -> LoadedSnapshot:
     if not snapshot_path.exists():
         raise FileNotFoundError(f"Graph snapshot not found at {snapshot_path}")
 
-    raw = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    raw = _read_json_file(snapshot_path)
 
     graph = nx.MultiDiGraph()
     for node in raw["nodes"]:
@@ -132,10 +141,10 @@ def load_snapshot(snapshot_path: Path, facilities_override_path: Path | None = N
     facilities = list(raw.get("facilities", []))
     sources = list(raw.get("sources", []))
 
-    # Automatically load real OSM Overpass facilities if scripts/fetch_facilities_osm.py has been run.
+    # Automatically load real OSM facilities (.json or .json.gz) when present.
     if facilities_override_path is not None and facilities_override_path.exists():
         try:
-            fac_raw = json.loads(facilities_override_path.read_text(encoding="utf-8"))
+            fac_raw = _read_json_file(facilities_override_path)
             real_facs = fac_raw.get("facilities", [])
             if isinstance(real_facs, list) and len(real_facs) > 0:
                 facilities = real_facs

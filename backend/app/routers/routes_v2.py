@@ -162,7 +162,7 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
         code = getattr(exc, "code", "OUT_OF_PILOT_AREA")
         msg = getattr(exc, "message", str(exc))
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"code": code, "message": msg},
         ) from exc
 
@@ -174,19 +174,19 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
     )
     if snap_orig is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"code": "ORIGIN_TOO_FAR", "message": "Origin pin is too far from any modeled road node."},
         )
     if snap_dest is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"code": "DESTINATION_TOO_FAR", "message": "Destination pin is too far from any modeled road node."},
         )
     origin_node, _ = snap_orig
     dest_node, _ = snap_dest
     if origin_node == dest_node:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"code": "SAME_ORIGIN_DESTINATION", "message": "Origin and destination snap to the same junction."},
         )
 
@@ -231,7 +231,7 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
         )
     except ValueError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"code": "INVALID_PROFILE_WEIGHTS", "message": str(exc)},
         ) from exc
 
@@ -416,7 +416,7 @@ def post_compare_modes(request: Request, payload: CompareModesRequest) -> dict[s
         _check_pilot_bounds(payload.destination, "Destination", settings, snapshot)
     except Exception as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"code": getattr(exc, "code", "OUT_OF_PILOT_AREA"), "message": getattr(exc, "message", str(exc))},
         ) from exc
 
