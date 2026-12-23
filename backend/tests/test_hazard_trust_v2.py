@@ -252,3 +252,244 @@ def test_hazards_v2_api_rbac_and_trust_tampering_rejected() -> None:
             assert ver.json()["verified"] is True
         finally:
             app.dependency_overrides.clear()
+
+
+def test_hazards_v2_api_blocks_server_field_tampering_and_admin_reads() -> None:
+    with TestClient(app) as client:
+        unauth_conf = client.post("/api/v2/hazards/hz-fake/confirm", json={"vote": "confirm"})
+        assert unauth_conf.status_code in (401, 503)
+
+        user_actor = AuthenticatedActor(
+            user_id="usr-tamper",
+            role="user",
+            email="u@test.local",
+            email_verified=True,
+            auth_method="supabase_jwt",
+        )
+        app.dependency_overrides[require_authenticated_user] = lambda: user_actor
+        try:
+            for bad_payload in (
+                {"type": "pothole", "edge_id": "E-1", "source_type": "imported_dataset"},
+                {"type": "pothole", "edge_id": "E-1", "provisional_warning": True},
+                {"type": "pothole", "edge_id": "E-1", "confirm_count": 99},
+                {"type": "pothole", "edge_id": "E-1", "dispute_count": 5},
+                {"type": "pothole", "edge_id": "E-1", "reviewer_id": "admin-1"},
+                {"type": "pothole", "edge_id": "E-1", "reviewer_note": "self-approved"},
+                {"type": "pothole", "edge_id": "E-1", "duplicate_of": "hz-other"},
+            ):
+                resp = client.post("/api/v2/hazards", json=bad_payload)
+                assert resp.status_code == 422, f"Expected 422 for payload {bad_payload}, got {resp.status_code}"
+
+            admin_queue = client.get("/api/v2/hazards/admin/queue")
+            assert admin_queue.status_code in (401, 403, 503)
+
+            admin_audit = client.get("/api/v2/hazards/admin/hz-fake/audit")
+            assert admin_audit.status_code in (401, 403, 503)
+        finally:
+            app.dependency_overrides.clear()
+
+
+def test_migration_004_security_hardening_contract() -> None:
+    import re
+
+    root = Path(__file__).resolve().parents[2]
+    sql_path = root / "backend" / "migrations" / "004_hazard_trust_and_verification.sql"
+    rb_path = root / "backend" / "migrations" / "004_hazard_trust_and_verification_rollback.sql"
+    sql = sql_path.read_text(encoding="utf-8")
+    rb_sql = rb_path.read_text(encoding="utf-8")
+
+    # Transactional execution & prerequisite/schema guards
+    assert re.search(r"^\s*BEGIN\s*;", sql, re.MULTILINE)
+    assert re.search(r"^\s*COMMIT\s*;", sql, re.MULTILINE)
+    assert "SET LOCAL search_path = public, extensions, pg_temp;" in sql
+    assert "public.user_profiles" in sql and "public.has_role(text[])" in sql
+    assert "Incompatible existing public.hazard_reports_v2 schema" in sql
+    assert "Incompatible existing public.hazard_confirmations schema" in sql
+    assert "Incompatible existing public.hazard_audit_log schema" in sql
+
+    # Every CREATE POLICY has a matching DROP POLICY IF EXISTS (safe repeatability)
+    created_policies = re.findall(r"CREATE POLICY\s+(\w+)\s+ON\s+public\.(\w+)", sql)
+    assert len(created_policies) == 6
+    for pol_name, tbl_name in created_policies:
+        assert f"DROP POLICY IF EXISTS {pol_name} ON public.{tbl_name};" in sql
+
+    # Direct base-table access revoked from PUBLIC, anon, authenticated
+    for tbl in ("hazard_reports_v2", "hazard_confirmations", "hazard_audit_log"):
+        assert f"REVOKE ALL ON TABLE public.{tbl} FROM PUBLIC, anon, authenticated;" in sql
+
+    # Sanitized public view omits private fields and uses security_barrier
+    view_match = re.search(
+        r"CREATE OR REPLACE VIEW public\.hazard_reports_v2_public(.*?);",
+        sql,
+        re.DOTALL,
+    )
+    assert view_match is not None
+    view_body = view_match.group(1)
+    assert "security_barrier = true" in view_body
+    for private_col in ("note", "submitted_by", "reviewer_id", "reviewer_note"):
+        assert re.search(rf"\b{private_col}\b", view_body) is None
+
+    # SECURITY DEFINER helper prevents RLS visibility bypass & handles anonymized NULL safely
+    assert "FUNCTION public.is_active_independent_hazard" in sql
+    assert "SECURITY DEFINER" in sql
+    assert "IS DISTINCT FROM p_user_id" in sql
+    assert "expires_at > now()" in sql
+
+    # Retention & unique constraints
+    assert "REFERENCES public.hazard_reports_v2(id) ON DELETE RESTRICT" in sql
+    assert "submitted_by        UUID REFERENCES auth.users(id) ON DELETE SET NULL" in sql
+    assert "user_id     UUID REFERENCES auth.users(id) ON DELETE SET NULL" in sql
+    assert "UNIQUE (hazard_id, user_id)" in sql
+    assert "trg_prevent_hazard_audit_mutation" in sql
+    assert "trg_enforce_hazard_v2_integrity" in sql
+    assert "trg_enforce_independent_hazard_confirmation" in sql
+
+    # Rollback script cleans up view, triggers, functions, and tables
+    assert "DROP VIEW IF EXISTS public.hazard_reports_v2_public;" in rb_sql
+    assert "DROP FUNCTION IF EXISTS public.is_active_independent_hazard(TEXT, UUID);" in rb_sql
+
+
+def test_postgres_hazard_store_compatibility_and_security() -> None:
+    from unittest.mock import MagicMock, patch
+
+    from app.services.hazard_trust import PostgresHazardTrustStore
+
+    now_utc = REF_NOW
+    sample_row = {
+        "id": "hz-pg1",
+        "type": "pothole",
+        "edge_id": None,
+        "lat": 19.8762,
+        "lon": 75.3282,
+        "note": "Private reporter note",
+        "source_type": "authenticated_user",
+        "severity": 0.78,
+        "status": "pending",
+        "trust_score": 0.36,
+        "provisional_warning": False,
+        "confirm_count": 0,
+        "dispute_count": 0,
+        "duplicate_of": None,
+        "submitted_by": "11111111-1111-1111-1111-111111111111",
+        "created_at": now_utc,
+        "expires_at": now_utc + timedelta(days=30),
+        "updated_at": now_utc,
+        "reviewer_id": None,
+        "reviewer_note": None,
+        "reviewed_at": None,
+    }
+
+    executed: list[tuple[str, tuple]] = []
+
+    def _make_conn(fetchone_seq, fetchall_seq=None):
+        conn = MagicMock()
+        conn.__enter__.return_value = conn
+        fa_iter = iter(fetchall_seq or [])
+        fo_iter = iter(fetchone_seq)
+
+        def _exec(sql, params=()):
+            executed.append((sql, tuple(params) if params else ()))
+            cur = MagicMock()
+            cur.fetchall.side_effect = lambda: next(fa_iter, [])
+            cur.fetchone.side_effect = lambda: next(fo_iter, None)
+            return cur
+
+        conn.execute.side_effect = _exec
+        return conn
+
+    store = PostgresHazardTrustStore("postgresql://u:p@localhost:5432/db")
+
+    # 1. Create uses (lon, lat) order for PostGIS ST_MakePoint
+    conn_create = _make_conn([None, sample_row], fetchall_seq=[[]])
+    with patch.object(store, "_connect", return_value=conn_create):
+        created = store.create_hazard(
+            hazard_type="pothole",
+            submitted_by="11111111-1111-1111-1111-111111111111",
+            lat=19.8762,
+            lon=75.3282,
+            note="Private reporter note",
+            reference_time=now_utc,
+        )
+    assert created["status"] == "pending"
+    insert_call = next(c for c in executed if "INSERT INTO public.hazard_reports_v2" in c[0])
+    assert "ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography" in insert_call[0]
+    assert insert_call[1][3:5] == (75.3282, 19.8762)
+
+    # 2. Self-confirmation blocked with 403
+    conn_self = _make_conn([sample_row], fetchall_seq=[[]])
+    with patch.object(store, "_connect", return_value=conn_self):
+        with pytest.raises(HazardStoreError) as exc_self:
+            store.confirm_or_dispute(
+                hazard_id="hz-pg1",
+                user_id="11111111-1111-1111-1111-111111111111",
+                vote="confirm",
+                reference_time=now_utc,
+            )
+    assert exc_self.value.status_code == 403
+    assert exc_self.value.code == "SELF_CONFIRMATION_FORBIDDEN"
+
+    # 3. Anonymized submitted_by=None allows independent confirmation & redacts private fields
+    anon_row = {**sample_row, "submitted_by": None}
+    confirmed_row = {**anon_row, "confirm_count": 1, "trust_score": 0.56}
+    conn_indep = _make_conn(
+        [anon_row, None, {"cnt": 1}, {"cnt": 0}, confirmed_row],
+        fetchall_seq=[[]],
+    )
+    with patch.object(store, "_connect", return_value=conn_indep):
+        after = store.confirm_or_dispute(
+            hazard_id="hz-pg1",
+            user_id="22222222-2222-2222-2222-222222222222",
+            vote="confirm",
+            reference_time=now_utc,
+        )
+    assert after["confirm_count"] == 1
+    assert "note" not in after
+    assert "submitted_by" not in after
+
+    # 4. Duplicate vote blocked with 409
+    conn_dup = _make_conn([sample_row, {"id": "cnf-1"}], fetchall_seq=[[]])
+    with patch.object(store, "_connect", return_value=conn_dup):
+        with pytest.raises(HazardStoreError) as exc_dup:
+            store.confirm_or_dispute(
+                hazard_id="hz-pg1",
+                user_id="22222222-2222-2222-2222-222222222222",
+                vote="confirm",
+                reference_time=now_utc,
+            )
+    assert exc_dup.value.status_code == 409
+    assert exc_dup.value.code == "ALREADY_CONFIRMED"
+
+    # 5. Terminal hazard cannot be confirmed (409)
+    term_row = {**sample_row, "status": "resolved"}
+    conn_term = _make_conn([term_row], fetchall_seq=[[]])
+    with patch.object(store, "_connect", return_value=conn_term):
+        with pytest.raises(HazardStoreError) as exc_term:
+            store.confirm_or_dispute(
+                hazard_id="hz-pg1",
+                user_id="22222222-2222-2222-2222-222222222222",
+                vote="confirm",
+                reference_time=now_utc,
+            )
+    assert exc_term.value.status_code == 409
+    assert exc_term.value.code == "INVALID_STATE_TRANSITION"
+
+    # 6. Moderator transition writes reviewer metadata & audit log
+    verified_row = {
+        **sample_row,
+        "status": "verified",
+        "reviewer_id": "33333333-3333-3333-3333-333333333333",
+        "reviewer_note": "Checked on site",
+        "reviewed_at": now_utc,
+    }
+    conn_mod = _make_conn([sample_row, verified_row], fetchall_seq=[[]])
+    with patch.object(store, "_connect", return_value=conn_mod):
+        res = store.transition_status(
+            hazard_id="hz-pg1",
+            target_status="verified",
+            reviewer_id="33333333-3333-3333-3333-333333333333",
+            reviewer_note="Checked on site",
+            reference_time=now_utc,
+        )
+    assert res["status"] == "verified"
+    assert res["verified"] is True
+    assert res["reviewer_id"] == "33333333-3333-3333-3333-333333333333"
