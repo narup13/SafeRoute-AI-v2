@@ -38,3 +38,22 @@ data/raw/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local environment and credentials
+.env
+.env.*
+.env.txt
+!.env.example
+
+# Local database diagnostic script
+test_db_connection.py
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Frontend
+node_modules/
+dist/
+
