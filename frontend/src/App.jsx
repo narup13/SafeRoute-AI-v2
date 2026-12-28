@@ -266,8 +266,37 @@ export default function App() {
     setPickMode(null);
   }, []);
 
+  const displayRoutes = (() => {
+    if (!compareResult) return [];
+    if (Array.isArray(compareResult.distinct_routes) && compareResult.distinct_routes.length > 0) {
+      return compareResult.distinct_routes;
+    }
+    const raw = Array.isArray(compareResult.routes) ? compareResult.routes : [];
+    const seen = new Map();
+    const out = [];
+    for (const r of raw) {
+      const key =
+        Array.isArray(r.edge_ids) && r.edge_ids.length > 0
+          ? r.edge_ids.join(",")
+          : r.route_id;
+      if (seen.has(key)) {
+        const existing = seen.get(key);
+        existing.labels = [...existing.labels, r.label];
+        existing.label = existing.labels.join(" · ");
+        existing.is_combined = true;
+      } else {
+        const clone = { ...r, labels: r.labels ? [...r.labels] : [r.label], is_combined: false };
+        seen.set(key, clone);
+        out.push(clone);
+      }
+    }
+    return out;
+  })();
+
   const selectedRoute =
+    displayRoutes.find((r) => r.route_id === selectedRouteId) ||
     compareResult?.routes?.find((r) => r.route_id === selectedRouteId) ||
+    displayRoutes[0] ||
     compareResult?.routes?.[0] ||
     null;
 
@@ -278,6 +307,13 @@ export default function App() {
         compareResult.comparison.badge_suppressed &&
         !compareResult.comparison.lower_risk_recommended) ||
         (!compareResult.comparison && !compareResult.recommended_alternative))
+  );
+  const safetyUnavailable = Boolean(
+    compareResult &&
+      (compareResult.safety_comparison_available === false ||
+        (isLimitedState &&
+          (compareResult.routes?.[0]?.evidence_summary?.evidence_status === "insufficient_evidence" ||
+            (compareResult.routes?.[0]?.confidence ?? 0) < 40)))
   );
 
   return (
@@ -429,17 +465,32 @@ export default function App() {
               {isLimitedState && (
                 <StatusBanner
                   tone="amber"
-                  title={`Confidence ${compareResult.routes[0].confidence.toFixed(0)} / 100 — No lower-risk recommendation`}
+                  title={
+                    safetyUnavailable
+                      ? "Safety comparison unavailable"
+                      : `Confidence ${compareResult.routes[0].confidence.toFixed(0)} / 100 — No lower-risk recommendation`
+                  }
                   message={
-                    compareResult.comparison?.suppression_reason ||
-                    compareResult.warnings?.[0] ||
-                    "Evidence quality is insufficient to recommend an alternative route."
+                    safetyUnavailable
+                      ? `Evidence confidence is ${compareResult.routes[0].confidence.toFixed(0)}/100 (missing road data uses neutral prior 50/100 — not "safe"). Differences in risk-min reflect travel time under uniform priors, not evidence-backed safer roads.`
+                      : compareResult.comparison?.suppression_reason ||
+                        compareResult.warnings?.[0] ||
+                        "Evidence quality is insufficient to recommend an alternative route."
                   }
                 />
               )}
 
+              {compareResult.route_dedup_summary &&
+                compareResult.route_dedup_summary.duplicate_count > 0 && (
+                  <div className="meta-text" style={{ fontSize: 12 }}>
+                    Showing {compareResult.route_dedup_summary.distinct_physical_routes} distinct
+                    physical route(s) from {compareResult.route_dedup_summary.total_candidates}{" "}
+                    optimization objectives (identical road sequences are grouped).
+                  </div>
+                )}
+
               <div className="form-stack" style={{ gap: 10 }}>
-                {compareResult.routes.map((route) => (
+                {displayRoutes.map((route) => (
                   <RouteCard
                     key={route.route_id}
                     route={route}
@@ -671,7 +722,7 @@ export default function App() {
         <RouteMap
           origin={origin}
           destination={destination}
-          routes={compareResult?.routes || []}
+          routes={displayRoutes}
           selectedRouteId={selectedRouteId}
           facilities={facilitiesData?.facilities || []}
           showFacilities={activeTab === "support"}

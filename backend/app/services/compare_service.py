@@ -382,9 +382,10 @@ def compare_routes(
                 expires_at=weather_snapshot.expires_at,
                 source_id=weather_snapshot.source_id,
             )
+            all_ids = set(base_evidence.keys()) | set(snapshot.edge_lookup.keys())
             evidence_map = {
-                edge_id: {**fmap, "weather": live_ev}
-                for edge_id, fmap in base_evidence.items()
+                edge_id: {**base_evidence.get(edge_id, {}), "weather": live_ev}
+                for edge_id in all_ids
             }
             live_weather_applied = True
             if weather_snapshot.status == "stale":

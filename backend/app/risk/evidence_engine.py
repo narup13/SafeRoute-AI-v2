@@ -470,6 +470,18 @@ def evaluate_edge_evidence(
         1,
     )
     ev_status = _classify_status(confidence, coverage, bool(conflict_factors), cfg)
+    # Never let high freshness/reliability on a single sparse factor (e.g., city-wide weather at 20% coverage)
+    # display a misleadingly high confidence score when overall evidence is insufficient.
+    if ev_status == "insufficient_evidence" and coverage < cfg.insufficient_coverage_max:
+        confidence = round(min(confidence, max(0.0, cfg.insufficient_confidence_max - 0.1)), 1)
+        effective_q = confidence / 100.0
+        uncertainty_adjusted = round(
+            _clamp(
+                (base_safety * effective_q + cfg.conservative_prior_score * (1.0 - effective_q)) / 100.0
+            )
+            * 100.0,
+            1,
+        )
 
     summary_parts = [f"status={ev_status}", f"coverage={coverage * 100:.0f}%"]
     if missing_factors:
