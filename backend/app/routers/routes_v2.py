@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from datetime import datetime
 from typing import Any, Literal
 
@@ -144,6 +145,93 @@ def _serialize_route(r: RiskRouteCandidate) -> dict[str, Any]:
     }
 
 
+def _deduplicate_routes(serialized_routes: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Group identical physical edge sequences into unique physical alternatives with multiple labels.
+
+    Never fabricates artificial detours; preserves all logical entries in `routes` for backward compatibility.
+    """
+    by_sig: dict[str, list[dict[str, Any]]] = {}
+    order: list[str] = []
+    for rt in serialized_routes:
+        edge_seq = tuple(rt.get("edge_ids") or ())
+        sig = hashlib.sha256(",".join(edge_seq).encode("utf-8")).hexdigest()[:12]
+        rt["path_signature"] = sig
+        if sig not in by_sig:
+            by_sig[sig] = []
+            order.append(sig)
+        by_sig[sig].append(rt)
+
+    distinct_routes: list[dict[str, Any]] = []
+    for sig in order:
+        group = by_sig[sig]
+        primary = group[0]
+        matched_kinds = [g["kind"] for g in group]
+        matched_labels = [g["label"] for g in group]
+        for idx, g in enumerate(group):
+            g["matched_kinds"] = list(matched_kinds)
+            g["matched_labels"] = list(matched_labels)
+            g["duplicate_of_kind"] = None if idx == 0 else primary["kind"]
+        distinct_routes.append(
+            {
+                **primary,
+                "optimization_labels": list(matched_kinds),
+                "labels": list(matched_labels),
+                "label": " · ".join(matched_labels),
+                "is_combined": len(group) > 1,
+            }
+        )
+
+    total = len(serialized_routes)
+    unique_count = len(distinct_routes)
+    return distinct_routes, {
+        "total_candidates": total,
+        "distinct_physical_routes": unique_count,
+        "duplicate_count": max(0, total - unique_count),
+    }
+
+
+def _apply_weather_overlay(
+    edge_keys: Any,
+    base_evidence: dict[str, dict[str, FactorEvidence]],
+    weather_snapshot: Any,
+) -> dict[str, dict[str, FactorEvidence]]:
+    """Overlay live/stale regional weather onto graph edges without clobbering fresher edge-level weather."""
+    if (
+        weather_snapshot is not None
+        and weather_snapshot.status in ("live", "stale")
+        and weather_snapshot.hazard_value is not None
+    ):
+        live_ev = FactorEvidence(
+            factor="weather",
+            value=weather_snapshot.hazard_value,
+            quality=weather_snapshot.quality,
+            is_expired=False,
+            is_synthetic=False,
+            observed_at=weather_snapshot.observed_at,
+            expires_at=weather_snapshot.expires_at,
+            source_id=weather_snapshot.source_id,
+        )
+        all_ids = set(base_evidence.keys()) | {str(eid) for eid in edge_keys}
+        out: dict[str, dict[str, FactorEvidence]] = {}
+        for eid in all_ids:
+            fmap = dict(base_evidence.get(eid, {}))
+            existing = fmap.get("weather")
+            if (
+                weather_snapshot.status == "stale"
+                and existing is not None
+                and not existing.is_expired
+                and existing.value is not None
+                and existing.quality > live_ev.quality
+            ):
+                # Preserve higher-quality/fresher edge-level weather over stale regional cache.
+                out[eid] = fmap
+            else:
+                fmap["weather"] = live_ev
+                out[eid] = fmap
+        return out
+    return {eid: dict(fmap) for eid, fmap in base_evidence.items()}
+
+
 @router.post("/plan")
 def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -> dict[str, Any]:
     walk_snap = getattr(request.app.state, "walk_snapshot", None)
@@ -194,28 +282,26 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
     base_evidence = snapshot.limited_evidence_by_edge if use_limited else snapshot.evidence_by_edge
     weather_service = getattr(request.app.state, "weather_service", None)
     weather_snapshot = weather_service.get_current() if (weather_service and not use_limited) else None
-
-    if weather_snapshot is not None and weather_snapshot.status in ("live", "stale") and weather_snapshot.hazard_value is not None:
-        live_ev = FactorEvidence(
-            factor="weather",
-            value=weather_snapshot.hazard_value,
-            quality=weather_snapshot.quality,
-            is_expired=False,
-            is_synthetic=False,
-            observed_at=weather_snapshot.observed_at,
-            expires_at=weather_snapshot.expires_at,
-            source_id=weather_snapshot.source_id,
-        )
-        evidence_map = {eid: {**fmap, "weather": live_ev} for eid, fmap in base_evidence.items()}
+    if use_limited:
+        weather_status = "withheld_limited_scenario"
+    elif weather_service is None or not getattr(weather_service, "enabled", True):
+        weather_status = "disabled"
+    elif weather_snapshot is None:
+        weather_status = "unavailable"
     else:
-        evidence_map = {eid: dict(fmap) for eid, fmap in base_evidence.items()}
+        weather_status = str(weather_snapshot.status)
 
-    # Phase 4: Overlay verified / disputed / credible provisional hazards (resolved & expired skipped)
+    evidence_map = _apply_weather_overlay(snapshot.edge_lookup.keys(), base_evidence, weather_snapshot)
+
+    # Phase 4: Overlay verified / disputed / credible provisional hazards (resolved & expired skipped).
+    # Coordinate-only reports (edge_id=None) are snapped safely within 100 m when graph is passed.
     hazard_store = getattr(request.app.state, "hazard_store", None)
     provisional_warnings: list[dict[str, Any]] = []
     if hazard_store is not None and not use_limited:
         active_hazards = hazard_store.list_active_for_routing()
-        hz_overlay, provisional_warnings = build_hazard_evidence_overlay(active_hazards)
+        hz_overlay, provisional_warnings = build_hazard_evidence_overlay(
+            active_hazards, graph=snapshot.graph, max_snap_distance_m=100.0, mode=payload.mode
+        )
         for edge_id, fmap in hz_overlay.items():
             merged = dict(evidence_map.get(edge_id, {}))
             for factor, ev in fmap.items():
@@ -279,6 +365,32 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
     meta = snapshot.snapshot_meta
     is_syn = bool(meta.get("is_synthetic", True))
 
+    serialized_routes = [
+        _serialize_route(result.routes["fastest"]),
+        _serialize_route(result.routes["balanced"]),
+        _serialize_route(result.routes["lower_estimated_risk"]),
+        _serialize_route(result.routes["shortest_distance"]),
+    ]
+    distinct_routes, dedup_summary = _deduplicate_routes(serialized_routes)
+    warnings_out = list(result.warnings)
+    if weather_status == "unavailable":
+        warnings_out.append(
+            "Live Open-Meteo weather is currently unavailable; weather factor remains unobserved (neutral prior 0.50)."
+        )
+    elif weather_status == "stale":
+        warnings_out.append("Using stale cached weather data; weather reliability is degraded.")
+    elif weather_status == "disabled":
+        warnings_out.append("Live weather is disabled by configuration; weather factor remains unobserved.")
+
+    all_insufficient = all(
+        rt["evidence_summary"]["evidence_status"] == "insufficient_evidence" for rt in serialized_routes
+    )
+    safety_comparison_available = bool(result.recommended_alternative is not None or not all_insufficient)
+    if all_insufficient and dedup_summary["distinct_physical_routes"] >= 2:
+        warnings_out.append(
+            "Safety comparison unavailable: differences in risk-min reflect travel time under uniform neutral priors, not evidence-backed safer roads."
+        )
+
     return {
         "disclaimer": (
             "Heuristic evidence-aware routing estimates only — NOT validated probabilities "
@@ -288,6 +400,8 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
         "data_mode": "demo" if is_syn else "observed",
         "is_synthetic": is_syn,
         "is_nighttime_weighting": night,
+        "weather_status": weather_status,
+        "safety_comparison_available": safety_comparison_available,
         "snapshot": {
             "id": str(meta["id"]),
             "graph_version": str(meta["graph_version"]),
@@ -308,12 +422,9 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
             "detour_cap_time": cfg.detour_cap_time,
             "detour_cap_distance": cfg.detour_cap_distance,
         },
-        "routes": [
-            _serialize_route(result.routes["fastest"]),
-            _serialize_route(result.routes["balanced"]),
-            _serialize_route(result.routes["lower_estimated_risk"]),
-            _serialize_route(result.routes["shortest_distance"]),
-        ],
+        "routes": serialized_routes,
+        "distinct_routes": distinct_routes,
+        "route_dedup_summary": dedup_summary,
         "baseline_comparisons": [
             {
                 "candidate_kind": c.candidate_kind,
@@ -330,7 +441,7 @@ def post_plan_risk_aware_routes(request: Request, payload: RoutePlanV2Request) -
             }
             for c in result.baseline_comparisons
         ],
-        "warnings": list(result.warnings),
+        "warnings": warnings_out,
         "provisional_warnings": provisional_warnings,
         "mode_profile": active_profile.to_dict(),
         "mode_explanations": (
@@ -371,20 +482,7 @@ def _compute_cross_mode_explanations(
             plans[m] = None
             continue
         base_ev = snap.limited_evidence_by_edge if use_limited else snap.evidence_by_edge
-        if weather_snapshot is not None and weather_snapshot.status in ("live", "stale") and weather_snapshot.hazard_value is not None:
-            live_ev = FactorEvidence(
-                factor="weather",
-                value=weather_snapshot.hazard_value,
-                quality=weather_snapshot.quality,
-                is_expired=False,
-                is_synthetic=False,
-                observed_at=weather_snapshot.observed_at,
-                expires_at=weather_snapshot.expires_at,
-                source_id=weather_snapshot.source_id,
-            )
-            ev_map = {eid: {**fmap, "weather": live_ev} for eid, fmap in base_ev.items()}
-        else:
-            ev_map = base_ev
+        ev_map = _apply_weather_overlay(snap.edge_lookup.keys(), base_ev, weather_snapshot)
         prof = get_mobility_profile(m)
         cfg = RiskCostConfig(
             alpha_balanced=prof.default_alpha_balanced,

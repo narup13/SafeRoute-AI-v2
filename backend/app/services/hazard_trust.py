@@ -154,15 +154,212 @@ def is_provisional_warning(
     return bool(credible and trust_score >= 0.30)
 
 
+def _point_to_segment_distance_m(
+    plat: float, plon: float, alat: float, alon: float, blat: float, blon: float
+) -> float:
+    """Approximate perpendicular distance (meters) from point P to segment AB using local equirectangular projection."""
+    ref_lat = math.radians((alat + blat + plat) / 3.0)
+    m_per_lat = 111_320.0
+    m_per_lon = 111_320.0 * math.cos(ref_lat)
+    ax, ay = (alon - plon) * m_per_lon, (alat - plat) * m_per_lat
+    bx, by = (blon - plon) * m_per_lon, (blat - plat) * m_per_lat
+    dx, dy = bx - ax, by - ay
+    seg_len_sq = dx * dx + dy * dy
+    if seg_len_sq <= 1e-9:
+        return math.hypot(ax, ay)
+    t = max(0.0, min(1.0, -(ax * dx + ay * dy) / seg_len_sq))
+    cx, cy = ax + t * dx, ay + t * dy
+    return math.hypot(cx, cy)
+
+
+@dataclass(frozen=True)
+class EdgeMatchResult:
+    """Result of matching a coordinate-only hazard to a road-graph edge without guessing."""
+
+    status: Literal["matched", "ambiguous", "no_match"]
+    edge_id: str | None
+    distance_m: float | None
+    candidate_edge_ids: tuple[str, ...] = ()
+    reason: str = ""
+
+
+def _vertical_layer_signature(data: dict[str, Any]) -> tuple[bool, bool, str]:
+    osm_tags = data.get("osm_tags") or {}
+    bridge = str(osm_tags.get("bridge") or data.get("bridge") or "").strip().lower() not in ("", "no", "false", "0", "none")
+    tunnel = str(osm_tags.get("tunnel") or data.get("tunnel") or "").strip().lower() not in ("", "no", "false", "0", "none")
+    layer = str(osm_tags.get("layer") or data.get("layer") or "0").strip().lower()
+    if layer in ("", "none"):
+        layer = "0"
+    return (bridge, tunnel, layer)
+
+
+def _edge_allows_mode(data: dict[str, Any], mode: str | None) -> bool:
+    if data.get("is_closed", False):
+        return False
+    if mode is None:
+        return True
+    osm_tags = data.get("osm_tags") or {}
+    access_tag = str(osm_tags.get("access") or "").strip().lower()
+    if access_tag in ("no", "private", "military", "forbidden", "restricted"):
+        return False
+    hw = str(osm_tags.get("highway") or data.get("highway") or "").strip().lower()
+    if mode == "walk" and hw in ("motorway", "motorway_link"):
+        return False
+    if mode == "drive" and hw in ("footway", "pedestrian", "steps", "bridleway", "cycleway"):
+        return False
+    if mode == "two_wheeler" and hw in ("footway", "pedestrian", "steps", "bridleway"):
+        return False
+    allowed = data.get("access")
+    if isinstance(allowed, str):
+        allowed = [allowed]
+    if isinstance(allowed, list) and allowed:
+        if mode in allowed:
+            return True
+        if mode in ("two_wheeler", "walk") and "drive" in allowed:
+            return True
+        return False
+    return True
+
+
+def match_coordinate_to_edge(
+    graph: Any,
+    lat: float,
+    lon: float,
+    *,
+    max_distance_m: float = 100.0,
+    ambiguity_margin_m: float = 15.0,
+    vertical_ambiguity_radius_m: float = 25.0,
+    mode: str | None = None,
+) -> EdgeMatchResult:
+    """Safely match a coordinate-only hazard to a unique road edge; refuse ambiguous matches.
+
+    Refuses auto-assignment (`status='ambiguous'`, `edge_id=None`) when:
+      - Multiple distinct accessible edges (e.g., parallel roads, service lanes, or opposing
+        one-way carriageways u->v vs v->u) fall within `best_distance + ambiguity_margin_m`.
+      - Nearby edges within `vertical_ambiguity_radius_m` differ in bridge/tunnel/layer
+        attributes (flyovers / underpasses).
+    """
+    if graph is None:
+        return EdgeMatchResult(status="no_match", edge_id=None, distance_m=None, reason="Graph unavailable.")
+
+    candidates: list[tuple[float, str, tuple[bool, bool, str], str, str]] = []
+    for u, v, data in graph.edges(data=True):
+        eid = data.get("edge_id")
+        if not eid or not _edge_allows_mode(data, mode):
+            continue
+        geom = data.get("geometry")
+        min_d = float("inf")
+        if isinstance(geom, list) and len(geom) >= 2:
+            for i in range(len(geom) - 1):
+                alon, alat = float(geom[i][0]), float(geom[i][1])
+                blon, blat = float(geom[i + 1][0]), float(geom[i + 1][1])
+                d = _point_to_segment_distance_m(lat, lon, alat, alon, blat, blon)
+                if d < min_d:
+                    min_d = d
+        else:
+            nu = graph.nodes.get(u)
+            nv = graph.nodes.get(v)
+            if nu and nv:
+                min_d = _point_to_segment_distance_m(
+                    lat, lon, float(nu["lat"]), float(nu["lon"]), float(nv["lat"]), float(nv["lon"])
+                )
+        if min_d <= max_distance_m:
+            candidates.append((min_d, str(eid), _vertical_layer_signature(data), str(u), str(v)))
+
+    if not candidates:
+        return EdgeMatchResult(
+            status="no_match",
+            edge_id=None,
+            distance_m=None,
+            reason=f"No accessible road edge within {max_distance_m:.0f} m.",
+        )
+
+    candidates.sort(key=lambda item: item[0])
+    best_d, best_eid, best_layer, best_u, best_v = candidates[0]
+
+    # Check vertical-level ambiguity (flyover/bridge/tunnel/underpass vs surface road).
+    vertical_neighbors = [
+        c for c in candidates[1:]
+        if c[0] <= max(best_d + ambiguity_margin_m, vertical_ambiguity_radius_m) and c[2] != best_layer
+    ]
+    if vertical_neighbors:
+        ids = tuple(dict.fromkeys([best_eid] + [c[1] for c in vertical_neighbors[:4]]))
+        return EdgeMatchResult(
+            status="ambiguous",
+            edge_id=None,
+            distance_m=round(best_d, 1),
+            candidate_edge_ids=ids,
+            reason="Nearby bridge/tunnel/layer conflict (possible flyover or underpass); not auto-assigned.",
+        )
+
+    # Check horizontal / directional ambiguity (parallel roads, service lanes, opposing one-way edges).
+    close_peers = [
+        c for c in candidates[1:]
+        if c[0] <= best_d + ambiguity_margin_m and c[1] != best_eid
+    ]
+    if close_peers:
+        ids = tuple(dict.fromkeys([best_eid] + [c[1] for c in close_peers[:4]]))
+        opposing = any(c[3] == best_v and c[4] == best_u for c in close_peers)
+        reason = (
+            "Opposing directional carriageways equally close; not auto-assigned."
+            if opposing
+            else f"Multiple parallel/nearby edges within {ambiguity_margin_m:.0f} m margin; not auto-assigned."
+        )
+        return EdgeMatchResult(
+            status="ambiguous",
+            edge_id=None,
+            distance_m=round(best_d, 1),
+            candidate_edge_ids=ids,
+            reason=reason,
+        )
+
+    return EdgeMatchResult(
+        status="matched",
+        edge_id=best_eid,
+        distance_m=round(best_d, 1),
+        candidate_edge_ids=(best_eid,),
+        reason="Unique accessible edge matched within tolerance.",
+    )
+
+
+def snap_coordinate_to_edge_id(
+    graph: Any,
+    lat: float,
+    lon: float,
+    *,
+    max_distance_m: float = 100.0,
+    ambiguity_margin_m: float = 15.0,
+    mode: str | None = None,
+) -> tuple[str, float] | None:
+    """Match a coordinate-only hazard ONLY when uniquely unambiguous; otherwise return None."""
+    res = match_coordinate_to_edge(
+        graph,
+        lat,
+        lon,
+        max_distance_m=max_distance_m,
+        ambiguity_margin_m=ambiguity_margin_m,
+        mode=mode,
+    )
+    if res.status != "matched" or res.edge_id is None or res.distance_m is None:
+        return None
+    return (res.edge_id, res.distance_m)
+
+
 def build_hazard_evidence_overlay(
     active_hazards: list[dict[str, Any]],
     *,
     reference_time: datetime | None = None,
+    graph: Any | None = None,
+    max_snap_distance_m: float = 100.0,
+    ambiguity_margin_m: float = 15.0,
+    mode: str | None = None,
 ) -> tuple[dict[str, dict[str, FactorEvidence]], list[dict[str, Any]]]:
     """Convert active verified / disputed / provisional hazards into routing evidence overlays.
 
     Returns: (edge_id -> factor -> FactorEvidence overlay, provisional_warnings list)
     Resolved/expired hazards produce ZERO routing penalty.
+    Coordinate-only hazards (edge_id=None) are snapped ONLY when uniquely unambiguous;
+    ambiguous pins (parallel roads, flyovers, opposing one-way edges) are NEVER assigned to a guessed edge.
     """
     ref = reference_time or datetime.now(timezone.utc)
     overlay: dict[str, dict[str, FactorEvidence]] = {}
@@ -181,6 +378,22 @@ def build_hazard_evidence_overlay(
         trust = float(h.get("trust_score", 0.0))
         is_prov = bool(h.get("provisional_warning", False))
         edge_id = h.get("edge_id")
+        match_note = ""
+        if not edge_id and graph is not None:
+            loc = h.get("location")
+            if isinstance(loc, dict) and loc.get("lat") is not None and loc.get("lon") is not None:
+                m_res = match_coordinate_to_edge(
+                    graph,
+                    float(loc["lat"]),
+                    float(loc["lon"]),
+                    max_distance_m=max_snap_distance_m,
+                    ambiguity_margin_m=ambiguity_margin_m,
+                    mode=mode,
+                )
+                if m_res.status == "matched" and m_res.edge_id is not None:
+                    edge_id = m_res.edge_id
+                elif m_res.status == "ambiguous":
+                    match_note = f" Exact road segment ambiguous ({m_res.reason})"
 
         if status == "verified":
             quality = max(0.55, min(0.90, 0.45 + 0.45 * trust))
@@ -209,7 +422,7 @@ def build_hazard_evidence_overlay(
                     "message": (
                         f"Provisional warning (UNVERIFIED — not confirmed by moderators or municipal authorities): "
                         f"reported {h_type.replace('_', ' ')} "
-                        + (f"on segment {edge_id}." if edge_id else "near this corridor.")
+                        + (f"on segment {edge_id}." if edge_id else f"near this corridor.{match_note}")
                     ),
                 }
             )

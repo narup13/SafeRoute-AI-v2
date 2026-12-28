@@ -58,12 +58,20 @@ export default function RouteCard({ route, selected, onSelect }) {
       <div className="route-stats">
         {route.travel_min.toFixed(1)} min · {route.distance_km.toFixed(1)} km ·{" "}
         {route.exposure_risk_min.toFixed(1)} risk-min
+        {evSummary?.evidence_status === "insufficient_evidence" && " (time × prior)"}
       </div>
 
       <div className="route-metrics">
-        Risk proxy {route.score.toFixed(0)}/100 (not safety %) | Conf {route.confidence.toFixed(0)}/100
+        {evSummary?.evidence_status === "insufficient_evidence"
+          ? `Neutral prior ${route.score.toFixed(0)}/100 (not safety %) | Conf ${route.confidence.toFixed(0)}/100`
+          : `Risk proxy ${route.score.toFixed(0)}/100 (not safety %) | Conf ${route.confidence.toFixed(0)}/100`}
         {route.overhead_min > 0.05 && ` · +${route.overhead_min.toFixed(1)} min (+${route.overhead_pct.toFixed(0)}%)`}
       </div>
+      {route.is_combined && Array.isArray(route.labels) && route.labels.length > 1 && (
+        <div className="meta-text" style={{ fontSize: 11, marginTop: 4 }}>
+          Matches {route.labels.length} objectives: {route.labels.join(", ")}
+        </div>
+      )}
       {evSummary && (
         <div className="route-ev-line">
           Base {Number(evSummary.base_safety_score).toFixed(0)} · EvConf{" "}
