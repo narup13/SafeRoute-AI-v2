@@ -289,3 +289,71 @@ def test_jwks_key_rotation_refresh_and_rbac_status_codes(monkeypatch, tmp_path):
             conn.commit()
         r_adm = client.get("/api/v1/admin/reports", headers={"Authorization": f"Bearer {fresh_tok}"})
         assert r_adm.status_code == 200
+
+
+def test_jwks_refresh_low_monotonic_clock_cooldown_and_algs(monkeypatch, tmp_path):
+    """Regression for CI failure (Linux uptime < cooldown): never-refreshed URL refreshes once immediately."""
+    _configure_jwks_only(monkeypatch, tmp_path)
+    ec_old_priv, ec_old_pub = _make_ec_keypair()
+    ec_new_priv, ec_new_pub = _make_ec_keypair()
+    rsa_new_priv, rsa_new_pub = _make_rsa_keypair()
+
+    clock = {"now": 12.5}  # Lower than _JWKS_REFRESH_COOLDOWN_SEC (60.0s), like a fresh Linux CI runner
+    monkeypatch.setattr(auth_mod.time, "monotonic", lambda: clock["now"])
+
+    class _ControlledRotatingClient:
+        def __init__(self):
+            self.keys: dict[str, tuple[object, str]] = {"old-ec": (ec_old_pub, "ES256")}
+            self.refreshed = 0
+
+        def get_jwk_set(self, refresh=False):
+            if refresh:
+                self.refreshed += 1
+                if self.refreshed == 1:
+                    self.keys["new-ec"] = (ec_new_pub, "ES256")
+                elif self.refreshed == 2:
+                    self.keys["new-rsa"] = (rsa_new_pub, "RS256")
+
+        def get_signing_key_from_jwt(self, token: str):
+            kid = jwt.get_unverified_header(token).get("kid")
+            if kid not in self.keys:
+                raise PyJWKClientError(f"Unknown kid={kid}")
+            key, alg_name = self.keys[kid]
+            return SimpleNamespace(key=key, algorithm_name=alg_name)
+
+    rot = _ControlledRotatingClient()
+    monkeypatch.setattr(auth_mod, "_get_jwks_client", lambda _s: rot)
+
+    with TestClient(app) as client:
+        # 1. Existing ES256 key works under low uptime
+        tok_old = _sign_asym(ec_old_priv, "ES256", "old-ec", sub="usr-clock")
+        assert client.get("/api/v1/me", headers={"Authorization": f"Bearer {tok_old}"}).status_code == 200
+        assert rot.refreshed == 0
+
+        # 2. First rotation at t=12.5s (< 60s cooldown) MUST refresh immediately -> 200 OK (ES256)
+        tok_new_ec = _sign_asym(ec_new_priv, "ES256", "new-ec", sub="usr-clock")
+        r_first = client.get("/api/v1/me", headers={"Authorization": f"Bearer {tok_new_ec}"})
+        assert r_first.status_code == 200
+        assert rot.refreshed == 1
+
+        # 3. Unknown key inside cooldown window (t=42.5s, delta=30s < 60s) -> NO refresh, 401 UNKNOWN_KEY_ID
+        clock["now"] = 42.5
+        tok_new_rsa = _sign_asym(rsa_new_priv, "RS256", "new-rsa", sub="usr-clock")
+        r_cool = client.get("/api/v1/me", headers={"Authorization": f"Bearer {tok_new_rsa}"})
+        assert r_cool.status_code == 401
+        assert r_cool.json()["error"]["code"] == "UNKNOWN_KEY_ID"
+        assert rot.refreshed == 1
+
+        # 4. After cooldown elapses (t=72.5s, delta=60s >= 60s) -> refreshes once more -> 200 OK (RS256)
+        clock["now"] = 72.5
+        r_after = client.get("/api/v1/me", headers={"Authorization": f"Bearer {tok_new_rsa}"})
+        assert r_after.status_code == 200
+        assert rot.refreshed == 2
+
+        # 5. Permanently unknown signing key even after cooldown -> still rejected with 401 UNKNOWN_KEY_ID
+        clock["now"] = 200.0
+        tok_bogus = _sign_asym(ec_new_priv, "ES256", "never-published-kid", sub="usr-clock")
+        r_bogus = client.get("/api/v1/me", headers={"Authorization": f"Bearer {tok_bogus}"})
+        assert r_bogus.status_code == 401
+        assert r_bogus.json()["error"]["code"] == "UNKNOWN_KEY_ID"
+        assert rot.refreshed == 3

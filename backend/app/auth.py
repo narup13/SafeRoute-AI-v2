@@ -178,8 +178,9 @@ def decode_and_verify_supabase_jwt(token: str, settings=None) -> dict[str, Any]:
                 # before rejecting an unrecognized kid (prevents DoS amplification).
                 jwks_url = _get_jwks_url(s)
                 now_mono = time.monotonic()
-                last_ref = _JWKS_LAST_FORCED_REFRESH.get(jwks_url, 0.0)
-                if jwks_url and hasattr(jwks, "get_jwk_set") and (now_mono - last_ref) >= _JWKS_REFRESH_COOLDOWN_SEC:
+                last_ref = _JWKS_LAST_FORCED_REFRESH.get(jwks_url)
+                cooldown_elapsed = last_ref is None or (now_mono - last_ref) >= _JWKS_REFRESH_COOLDOWN_SEC
+                if jwks_url and hasattr(jwks, "get_jwk_set") and cooldown_elapsed:
                     _JWKS_LAST_FORCED_REFRESH[jwks_url] = now_mono
                     try:
                         jwks.get_jwk_set(refresh=True)
